@@ -51,7 +51,7 @@ CREATE TABLE assessment_reply_rule (
   rule_type      VARCHAR(16)  NOT NULL COMMENT 'keyword=关键词回复 welcome=关注回复',
   keywords       VARCHAR(255) NULL COMMENT '触发词，逗号分隔；rule_type=welcome 时为空',
   reply_content  TEXT         NULL COMMENT '回复文字内容，含落地链接（S2/S3 粘贴对象）',
-  channel_source VARCHAR(16)  NULL COMMENT '统计归属 source 枚举（article/keyword/welcome/menu/share），事件侧沿用',
+  channel_source VARCHAR(16)  NULL COMMENT '统计归属 source 枚举（article/keyword/welcome/menu/share/miniprogram/minigame），事件侧沿用',
   ref_id         VARCHAR(32)  NULL COMMENT '规则暗标识，落链接 query.refId，埋点归因',
   link_url       VARCHAR(255) NULL COMMENT '规则携带的落地链接（冗余展示用，以 reply_content 为准）',
   status         TINYINT      NOT NULL DEFAULT 1 COMMENT '1=启用 0=停用',
@@ -71,7 +71,7 @@ CREATE TABLE assessment_reply_rule (
 CREATE TABLE assessment_channel (
   id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
   name        VARCHAR(64)  NOT NULL COMMENT '入口名称（如：10 月图文-情绪能量）',
-  source      VARCHAR(16)  NOT NULL COMMENT '来源 article/keyword/welcome/menu/share（4.4.2 五枚举）',
+  source      VARCHAR(16)  NOT NULL COMMENT '来源 article/keyword/welcome/menu/share/miniprogram/minigame（公众号五枚举 + 微信小程序 + 微信小游戏）',
   ref_id      VARCHAR(32)  NOT NULL COMMENT '暗标识（自定义字符串，落链接 query.refId）',
   target_type VARCHAR(16)  NOT NULL DEFAULT 'fill' COMMENT '落点类型 fill=测评直达 plaza=问星广场',
   survey_id   BIGINT       NULL COMMENT 'target=fill 时必填：指向 survey.id',

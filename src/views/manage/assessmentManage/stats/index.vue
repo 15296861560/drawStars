@@ -310,7 +310,9 @@ const SOURCE_META: Array<{ source: ChannelSource; label: string; icon: string }>
   { source: 'keyword', label: '关键词', icon: '💬' },
   { source: 'welcome', label: '欢迎语', icon: '👋' },
   { source: 'menu', label: '菜单', icon: '📋' },
-  { source: 'share', label: '分享', icon: '🔗' }
+  { source: 'share', label: '分享', icon: '🔗' },
+  { source: 'miniprogram', label: '微信小程序', icon: '🧩' },
+  { source: 'minigame', label: '微信小游戏', icon: '🎮' }
 ]
 function sourceLabel(s: ChannelSource) {
   return SOURCE_META.find(m => m.source === s)?.label || s

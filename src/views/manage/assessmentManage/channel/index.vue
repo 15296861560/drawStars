@@ -2,12 +2,12 @@
   <div class="manage-page asmt-channel-page">
     <page-hero
       title="渠道入口管理"
-      desc="5 种原生来源渠道由系统预置、不可删除，仅可改挂载目标与启用状态；新建仅限自定义渠道"
+      desc="7 种原生来源渠道由系统预置、不可删除，仅可改挂载目标与启用状态；新建仅限自定义渠道"
     >
       <template #side>
         <span class="page-hero__pill">
           <el-icon :size="14"><Connection /></el-icon>
-          原生 5 / 5 预置 · 自定义 {{ customRows.length }} 条
+          原生 {{ nativeList.length }} / {{ nativeList.length }} 预置 · 自定义 {{ customRows.length }} 条
         </span>
       </template>
     </page-hero>
@@ -301,7 +301,7 @@ const PageHero = defineAsyncComponent(
   () => import('@/components/base/PageHero/index.vue')
 )
 
-// ===== 原生渠道定义（5 种，PRD 4.4.2 来源枚举） =====
+// ===== 原生渠道定义（7 种：公众号 5 种 + 微信小程序 + 微信小游戏） =====
 const NATIVE_LIST: Array<{
   source: ChannelSource
   label: string
@@ -312,7 +312,9 @@ const NATIVE_LIST: Array<{
   { source: 'keyword', label: '关键词', icon: '💬', usage: '对话关键词触发自动回复，渠道标识记录触发词（如「测评」）' },
   { source: 'welcome', label: '欢迎语', icon: '👋', usage: '被关注自动欢迎语，配合「回复规则管理」使用' },
   { source: 'menu', label: '菜单', icon: '📋', usage: '自定义菜单直达入口，渠道标识记录菜单按钮标识保持唯一' },
-  { source: 'share', label: '分享', icon: '🔗', usage: '海报 / 链接分享回流页（渠道标识可留空）' }
+  { source: 'share', label: '分享', icon: '🔗', usage: '海报 / 链接分享回流页（渠道标识可留空）' },
+  { source: 'miniprogram', label: '微信小程序', icon: '🧩', usage: '微信小程序内嵌入口（webview / 半屏跳转）引流测评 H5，渠道标识记录小程序页面路径或场景值' },
+  { source: 'minigame', label: '微信小游戏', icon: '🎮', usage: 'casualTable-party（拾星趣局）小游戏内入口位引流测评，渠道标识记录游戏内入口位标识' }
 ]
 
 const nativeRows = ref<Record<string, AssessmentChannel | null>>({})

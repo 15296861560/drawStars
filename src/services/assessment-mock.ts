@@ -474,6 +474,26 @@ function seedDB(): MockDBShape {
       targetType: 'plaza',
       status: 1,
       createdAt: '2026-11-03 09:00:00'
+    },
+    {
+      id: 307,
+      name: '原生渠道·微信小程序',
+      source: 'miniprogram',
+      refId: 'miniprogram',
+      targetType: 'plaza',
+      status: 1,
+      remark: '原生预置（系统），不可删除',
+      createdAt: '2026-11-06 10:00:00'
+    },
+    {
+      id: 308,
+      name: '原生渠道·微信小游戏',
+      source: 'minigame',
+      refId: 'minigame',
+      targetType: 'plaza',
+      status: 1,
+      remark: '原生预置（系统）· casualTable-party 接入，不可删除',
+      createdAt: '2026-11-06 10:05:00'
     }
   ].filter(
     c =>
@@ -1180,7 +1200,15 @@ export function mockStatsOverview(days = 30): StatsOverview {
   ]
 
   // 渠道透视
-  const sourceList: ChannelSource[] = ['article', 'keyword', 'welcome', 'menu', 'share']
+  const sourceList: ChannelSource[] = [
+    'article',
+    'keyword',
+    'welcome',
+    'menu',
+    'share',
+    'miniprogram',
+    'minigame'
+  ]
   const pivot: ChannelPivotItem[] = []
   for (const s of sourceList) {
     const srcEvents = events.filter(e => e.source === s)

@@ -31,8 +31,8 @@
       <el-table-column prop="coins" label="金币" width="100" />
       <el-table-column label="状态" width="100">
         <template #default="{ row }">
-          <el-tag :type="row.status === 'traveling' ? 'warning' : 'success'">
-            {{ row.status === 'traveling' ? '出游中' : '在家' }}
+          <el-tag :type="row.status === 'traveling' ? 'warning' : row.status === 'returned' ? 'primary' : 'success'">
+            {{ row.status === 'traveling' ? '出游中' : row.status === 'returned' ? '已归来' : '在家' }}
           </el-tag>
         </template>
       </el-table-column>

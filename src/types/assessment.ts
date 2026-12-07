@@ -5,8 +5,15 @@
 
 // ===== 基础枚举 =====
 
-/** 渠道来源（公众号王国） */
-export type ChannelSource = 'article' | 'keyword' | 'welcome' | 'menu' | 'share'
+/** 渠道来源（公众号王国 + 微信小程序 + 微信小游戏） */
+export type ChannelSource =
+  | 'article'
+  | 'keyword'
+  | 'welcome'
+  | 'menu'
+  | 'share'
+  | 'miniprogram'
+  | 'minigame'
 
 /** 渠道入口目标页 */
 export type TargetType = 'fill' | 'plaza'
@@ -126,7 +133,7 @@ export interface AssessmentChannel {
   name: string
   /** 渠道来源 */
   source: ChannelSource
-  /** 外部 ref_id：文章 ID / 关键词触发串 / 欢迎语场景 / 菜单 key / 分享用户 ID */
+  /** 外部 ref_id：文章 ID / 关键词触发串 / 欢迎语场景 / 菜单 key / 分享用户 ID / 小程序页面标识 / 小游戏入口位标识 */
   refId?: string
   /** 目标页类型 */
   targetType: TargetType
