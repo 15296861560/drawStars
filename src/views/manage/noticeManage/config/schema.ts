@@ -47,6 +47,14 @@ export const allFields = [
     ]
   },
   {
+    // 表格展示用：渠道码数组在 index.vue 里映射成中文标签串
+    fieldName: 'channelsText',
+    label: '发送渠道',
+    type: 'input',
+    width: 160,
+    hideDialog: true
+  },
+  {
     fieldName: 'icon',
     label: '图标',
     type: 'img',
@@ -108,6 +116,26 @@ export const dialogFields = [
     options: [
       { label: '已发布', value: 'published' },
       { label: '草稿', value: 'draft' }
+    ]
+  },
+  {
+    // 发送渠道（可多选）：mp 小程序 / mg 小游戏 / pc PC端 / all 全部渠道
+    fieldName: 'channels',
+    label: '发送渠道',
+    type: 'select',
+    width: 260,
+    defaultVal: ['all'],
+    attrs: { multiple: true, collapseTags: true, collapseTagsTooltip: true },
+    placeholder: '请选择发送渠道（可多选）',
+    config: {
+      valueKey: 'value',
+      labelKey: 'label'
+    },
+    options: [
+      { label: '小程序', value: 'mp' },
+      { label: '小游戏', value: 'mg' },
+      { label: 'PC端', value: 'pc' },
+      { label: '全部渠道', value: 'all' }
     ]
   },
   {

@@ -82,6 +82,7 @@ const confirmMethod = async newData => {
     type: newData.type || 'rich',
     status: newData.status || 'published',
     icon: newData.icon || '',
+    channels: newData.channels || ['all'],
     pushNotify: (newData.status || 'published') === 'published'
   }
   let confirmFun = noticeApi.createNotice
@@ -166,6 +167,21 @@ const searchItems = computed(() => [
   }
 ])
 
+const channelLabelMap = {
+  mp: '小程序',
+  mg: '小游戏',
+  pc: 'PC端',
+  all: '全部渠道'
+}
+
+/** 渠道码数组 → 中文标签串（表格「发送渠道」列展示用） */
+const formatChannels = channels => {
+  const list = Array.isArray(channels) ? channels : []
+  return list.length
+    ? list.map(c => channelLabelMap[c] || c).join(' / ')
+    : '-'
+}
+
 const reset = () => {
   Object.keys(searchInfo).forEach(key => {
     searchInfo[key] = ''
@@ -190,6 +206,7 @@ async function query() {
       item.update_time = item.update_time
         ? new Date(item.update_time).toLocaleString()
         : ''
+      item.channelsText = formatChannels(item.channels)
       return item
     })
     pageInfo.total = total || 0
@@ -216,6 +233,7 @@ const getAllData = async () => {
       item.update_time = item.update_time
         ? new Date(item.update_time).toLocaleString()
         : ''
+      item.channelsText = formatChannels(item.channels)
       return item
     })
   } else {
