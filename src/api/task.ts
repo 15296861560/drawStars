@@ -60,9 +60,21 @@ let nextTaskId = 9
 let nextInstanceId = 10
 let nextClaimId = 3
 
+/** 生成任务编号：DLY + YYYYMMDD + 4位当日序号 */
+function generateTaskNo(): string {
+  const now = new Date()
+  const dateStr =
+    now.getFullYear().toString() +
+    String(now.getMonth() + 1).padStart(2, '0') +
+    String(now.getDate()).padStart(2, '0')
+  const seq = mockTasks.filter(t => t.taskNo?.startsWith(`DLY${dateStr}`)).length + 1
+  return `DLY${dateStr}${String(seq).padStart(4, '0')}`
+}
+
 const mockTasks: Task[] = [
   {
     id: 1,
+    taskNo: 'DLY202401010001',
     title: '每日签到',
     description: '每日登录签到，领取积分与经验奖励',
     icon: 'calendar',
@@ -104,6 +116,7 @@ const mockTasks: Task[] = [
   },
   {
     id: 2,
+    taskNo: 'DLY202401020002',
     title: '完善个人资料',
     description: '完善头像、昵称与个人简介，解锁新手奖励',
     icon: 'user',
@@ -140,6 +153,7 @@ const mockTasks: Task[] = [
   },
   {
     id: 3,
+    taskNo: 'DLY202601010003',
     title: '限时分享挑战',
     description: '活动期间分享任意内容至社交平台，赢取限定奖励',
     icon: 'share',
@@ -184,6 +198,7 @@ const mockTasks: Task[] = [
   },
   {
     id: 4,
+    taskNo: 'DLY202402010004',
     title: '连续签到7天成就',
     description: '累计连续签到 7 天，解锁成就徽章与称号',
     icon: 'trophy',
@@ -231,6 +246,7 @@ const mockTasks: Task[] = [
   },
   {
     id: 5,
+    taskNo: 'DLY202401050005',
     title: '新手引导',
     description: '完成新手引导子任务，熟悉平台核心功能',
     icon: 'guide',
@@ -312,6 +328,7 @@ const mockTasks: Task[] = [
   },
   {
     id: 6,
+    taskNo: 'DLY202601150006',
     title: '春节问卷调研（待审核）',
     description: '完成春节主题问卷并提交凭证，等待运营审核上线',
     icon: 'survey',
@@ -344,6 +361,7 @@ const mockTasks: Task[] = [
   },
   {
     id: 7,
+    taskNo: 'DLY202603010007',
     title: '邀请好友草稿',
     description: '邀请好友注册并完成首登（草稿未发布）',
     icon: 'invite',
@@ -374,6 +392,7 @@ const mockTasks: Task[] = [
   },
   {
     id: 8,
+    taskNo: 'DLY202506010008',
     title: '周末学习打卡（已暂停）',
     description: '周末完成一次学习内容打卡，活动临时暂停',
     icon: 'book',
@@ -1076,6 +1095,7 @@ export async function createTask(
     await delay()
     const task: Task = {
       id: nextTaskId++,
+      taskNo: generateTaskNo(),
       title: data.title,
       description: data.description,
       icon: data.icon,
@@ -1298,6 +1318,7 @@ export async function copyTask(
     const task: Task = {
       ...src,
       id: nextTaskId++,
+      taskNo: generateTaskNo(),
       title: src.title + '（副本）',
       status: 'DRAFT',
       createdAt: new Date().toISOString(),
