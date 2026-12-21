@@ -4,7 +4,7 @@ export default [
     component: () => import('@/views/manage/petManage/config.vue'),
     name: 'managePetConfig',
     meta: {
-      title: ['首页', '星旅萌宠', '基础配置'],
+      title: ['首页', '拾星趣局', '星旅萌宠', '基础配置'],
       permission: 'pet:config:manage',
       group: 'base'
     }
@@ -14,7 +14,7 @@ export default [
     component: () => import('@/views/manage/petManage/config.vue'),
     name: 'managePetTravel',
     meta: {
-      title: ['首页', '星旅萌宠', '出游配置'],
+      title: ['首页', '拾星趣局', '星旅萌宠', '出游配置'],
       permission: 'pet:config:manage',
       group: 'travel'
     }
@@ -24,7 +24,7 @@ export default [
     component: () => import('@/views/manage/petManage/config.vue'),
     name: 'managePetEconomy',
     meta: {
-      title: ['首页', '星旅萌宠', '金币与兑换'],
+      title: ['首页', '拾星趣局', '星旅萌宠', '金币与兑换'],
       permission: 'pet:config:manage',
       group: 'economy'
     }
@@ -34,7 +34,7 @@ export default [
     component: () => import('@/views/manage/petManage/config.vue'),
     name: 'managePetGomoku',
     meta: {
-      title: ['首页', '星旅萌宠', '五子棋配置'],
+      title: ['首页', '拾星趣局', '星旅萌宠', '五子棋配置'],
       permission: 'pet:config:manage',
       group: 'gomoku'
     }
@@ -44,7 +44,7 @@ export default [
     component: () => import('@/views/manage/petManage/config.vue'),
     name: 'managePetSkins',
     meta: {
-      title: ['首页', '星旅萌宠', '皮肤配置'],
+      title: ['首页', '拾星趣局', '星旅萌宠', '皮肤配置'],
       permission: 'pet:config:manage',
       group: 'skin'
     }
@@ -54,7 +54,7 @@ export default [
     component: () => import('@/views/manage/petManage/config.vue'),
     name: 'managePetSwitch',
     meta: {
-      title: ['首页', '星旅萌宠', '模块开关'],
+      title: ['首页', '拾星趣局', '星旅萌宠', '模块开关'],
       permission: 'pet:config:manage',
       group: 'switch'
     }
@@ -64,7 +64,7 @@ export default [
     component: () => import('@/views/manage/petManage/users.vue'),
     name: 'managePetUsers',
     meta: {
-      title: ['首页', '星旅萌宠', '用户查询'],
+      title: ['首页', '拾星趣局', '星旅萌宠', '用户查询'],
       permission: 'pet:user:view'
     }
   },
@@ -73,7 +73,7 @@ export default [
     component: () => import('@/views/manage/petManage/stats.vue'),
     name: 'managePetStats',
     meta: {
-      title: ['首页', '星旅萌宠', '数据统计'],
+      title: ['首页', '拾星趣局', '星旅萌宠', '数据统计'],
       permission: 'pet:stats:view'
     }
   },
@@ -82,7 +82,7 @@ export default [
     component: () => import('@/views/manage/petManage/audit.vue'),
     name: 'managePetAudit',
     meta: {
-      title: ['首页', '星旅萌宠', '内容审核'],
+      title: ['首页', '拾星趣局', '星旅萌宠', '内容审核'],
       permission: 'pet:content:audit'
     }
   }

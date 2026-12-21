@@ -51,35 +51,12 @@
                   <menu-icon :name="item.icon" />
                   <span>{{ item.name }}</span>
                 </template>
-                <template
+                <menu-tree-item
                   v-for="child in item.children"
                   :key="'rbac-c-' + child.id"
-                >
-                  <el-sub-menu
-                    v-if="child.children && child.children.length"
-                    :index="'rbac-' + child.id"
-                  >
-                    <template #title>
-                      <menu-icon :name="child.icon" />
-                      <span>{{ child.name }}</span>
-                    </template>
-                    <el-menu-item
-                      v-for="leaf in child.children"
-                      :key="'rbac-l-' + leaf.id"
-                      :index="leaf.path || 'rbac-' + leaf.id"
-                    >
-                      <menu-icon :name="leaf.icon" />
-                      <template #title>{{ leaf.name }}</template>
-                    </el-menu-item>
-                  </el-sub-menu>
-                  <el-menu-item
-                    v-else
-                    :index="child.path || 'rbac-' + child.id"
-                  >
-                    <menu-icon :name="child.icon" />
-                    <template #title>{{ child.name }}</template>
-                  </el-menu-item>
-                </template>
+                  :node="child"
+                  index-prefix="rbac-"
+                />
               </el-sub-menu>
               <el-menu-item v-else-if="item.path" :index="item.path">
                 <menu-icon :name="item.icon" />
@@ -170,9 +147,10 @@ import { permissionStore } from '@/stores/permission'
 import { mockUndefinedRouteError } from '@/utils/mock-undefined-error'
 import { resolveActiveMenuIndex } from '@/utils/menu-active'
 import MenuIcon from '@/components/layout/MenuIcon.vue'
+import MenuTreeItem from '@/components/layout/MenuTreeItem.vue'
 export default {
   name: 'AsideList',
-  components: { MenuIcon },
+  components: { MenuIcon, MenuTreeItem },
   inject: ['websiteInfo'],
   data() {
     return {

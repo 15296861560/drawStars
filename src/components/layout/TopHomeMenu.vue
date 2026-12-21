@@ -23,29 +23,12 @@
             <menu-icon :name="item.icon" />
             <span>{{ item.name }}</span>
           </template>
-          <template v-for="child in item.children" :key="'tmc-' + child.id">
-            <el-sub-menu
-              v-if="child.children && child.children.length"
-              :index="'tm-' + child.id"
-            >
-              <template #title>
-                <menu-icon :name="child.icon" />
-                <span>{{ child.name }}</span>
-              </template>
-              <el-menu-item
-                v-for="leaf in child.children"
-                :key="'tml-' + leaf.id"
-                :index="leaf.path || 'tm-' + leaf.id"
-              >
-                <menu-icon :name="leaf.icon" />
-                <span>{{ leaf.name }}</span>
-              </el-menu-item>
-            </el-sub-menu>
-            <el-menu-item v-else :index="child.path || 'tm-' + child.id">
-              <menu-icon :name="child.icon" />
-              <span>{{ child.name }}</span>
-            </el-menu-item>
-          </template>
+          <menu-tree-item
+            v-for="child in item.children"
+            :key="'tmc-' + child.id"
+            :node="child"
+            index-prefix="tm-"
+          />
         </el-sub-menu>
         <el-menu-item v-else-if="item.path" :index="item.path">
           <menu-icon :name="item.icon" />
@@ -141,6 +124,7 @@ import { resolveActiveMenuIndex } from '@/utils/menu-active'
 import { permissionStore } from '@/stores/permission'
 import { storeToRefs } from 'pinia'
 import MenuIcon from '@/components/layout/MenuIcon.vue'
+import MenuTreeItem from '@/components/layout/MenuTreeItem.vue'
 
 const route = useRoute()
 const router = useRouter()
