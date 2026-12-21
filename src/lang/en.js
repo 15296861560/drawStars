@@ -30,6 +30,7 @@ export default {
       pointsRules: 'Points Rules',
       pointsLevels: 'Points Levels',
       notice: 'Notices',
+      feedback: 'Feedback',
       logs: 'Logs',
       app: 'Apps'
     },

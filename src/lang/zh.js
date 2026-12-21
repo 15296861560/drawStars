@@ -30,6 +30,7 @@ export default {
       pointsRules: '规则配置',
       pointsLevels: '等级配置',
       notice: '通知管理',
+      feedback: '意见反馈',
       logs: '日志管理',
       app: '应用管理'
     },

@@ -26,6 +26,7 @@ export default {
         { name: 'task', imgName: 'app' },
         { name: 'workflow', imgName: 'app' },
         { name: 'notice', imgName: 'notice' },
+        { name: 'feedback', imgName: 'app' },
         { name: 'logs', imgName: 'log' },
         { name: 'app', imgName: 'app' }
       ]

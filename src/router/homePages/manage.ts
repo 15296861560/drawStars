@@ -18,6 +18,14 @@ export default [
     }
   },
   {
+    path: '/home/manageHomePage/feedback',
+    name: '意见反馈',
+    component: () => import('@/views/manage/feedbackManage/index.vue'),
+    meta: {
+      title: ['首页', '管理中心', '意见反馈']
+    }
+  },
+  {
     path: '/home/manageHomePage/app',
     name: '应用管理',
     component: () => import('@/views/manage/appManage/index.vue'),
