@@ -604,3 +604,99 @@ export function buildFillUrl(shareCode: string, source?: string) {
   const base = `${origin}/survey/fill/${shareCode}`
   return source ? `${base}?source=${encodeURIComponent(source)}` : base
 }
+
+// ============================================================
+// 管理端：答卷明细（按问卷查看每份答卷）
+// ============================================================
+
+export interface ResponseListItem {
+  responseId: number
+  surveyId: number|string
+  userId: number | null
+  userName: string | null
+  userPhone: string | null
+  isAnonymous: boolean
+  source: string | null
+  duration: number
+  attemptNumber: number
+  isValid: boolean
+  invalidReason: string | null
+  submittedAt: string | null
+  hasReport: boolean
+  totalScore: number | null
+  maxScore: number | null
+  gradeLabel: string | null
+}
+
+export interface ResponseDetailQuestionItem {
+  questionId: number
+  sortOrder: number
+  title: string
+  type: string
+  required: boolean
+  answered: boolean
+  answerText: string | null
+  score: number | null
+  maxScore: number | null
+  needsManual: boolean
+}
+
+export interface ResponseDetail {
+  responseId: number
+  surveyId: number|string
+  userId: number | null
+  userName: string | null
+  userPhone: string | null
+  isAnonymous: boolean
+  source: string | null
+  ip: string | null
+  duration: number
+  attemptNumber: number
+  isValid: boolean
+  invalidReason: string | null
+  submittedAt: string | null
+  createdAt: string | null
+  scoring: {
+    totalScore: number
+    maxScore: number
+    passScore: number | null
+    isPassed: boolean | null
+    gradeLabel: string | null
+  } | null
+  questions: ResponseDetailQuestionItem[]
+}
+
+export interface ResponseListResult extends PageResult<ResponseListItem> {
+  page?: number
+  pageSize?: number
+}
+
+export interface ResponseListQuery {
+  page?: number
+  pageSize?: number
+  valid?: string
+  source?: string
+  startTime?: string
+  endTime?: string
+}
+
+/** 答卷明细分页列表（管理端） */
+export async function listSurveyResponses(
+  surveyId: number | string,
+  params: ResponseListQuery = {}
+): Promise<ResponseListResult> {
+  const res = await $axiosGet(params, `/survey/${surveyId}/statistics/responses`)
+  return unwrap(res) || { list: [], total: 0 }
+}
+
+/** 单份答卷详情：逐题作答内容（管理端） */
+export async function getResponseDetail(
+  surveyId: number | string,
+  responseId: number | string
+): Promise<ResponseDetail> {
+  const res = await $axiosGet(
+    {},
+    `/survey/${surveyId}/statistics/responses/${responseId}`
+  )
+  return unwrap(res)
+}

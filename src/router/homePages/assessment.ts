@@ -1,4 +1,4 @@
-/* 心智测评中心（问星）—— 管理端五页（PRD 6.1 路由树） */
+/* 心智测评中心（问星）—— 管理端页面（PRD 6.1 路由树 + 答卷明细） */
 export default [
   {
     path: '/home/assessment',
@@ -43,6 +43,16 @@ export default [
     meta: {
       title: ['首页', '心智测评中心', '数据看板'],
       permission: 'assessment:stats:view'
+    }
+  },
+  {
+    path: '/home/assessment/responses',
+    name: '答卷明细',
+    component: () =>
+      import('@/views/manage/assessmentManage/responses/index.vue'),
+    meta: {
+      title: ['首页', '心智测评中心', '答卷明细'],
+      permission: 'survey:response:list'
     }
   }
 ]
