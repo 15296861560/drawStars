@@ -179,6 +179,7 @@ import {
 } from '@/api/workflow'
 import FilterBar from '@/components/base/FilterBar/index.vue'
 import { Clock } from '@element-plus/icons-vue'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const PageHero = defineAsyncComponent(
   () => import('@/components/base/PageHero/index.vue')
@@ -284,7 +285,7 @@ function triggerSource(row: WorkflowExecution) {
 
 function formatTime(s: string | null) {
   if (!s) return '-'
-  return new Date(s).toLocaleString('zh-CN')
+  return formatDate(s) || '-'
 }
 
 function formatDuration(ms: number | null) {

@@ -56,6 +56,7 @@ import { ElMessageBox } from 'element-plus'
 import { dialogFields, tableFields } from './schema/configureSchema'
 import i18n from '@/lang/index.js'
 import { exportFile } from '@/utils/commom/importAndExport.ts'
+import formatDate from '@/utils/commom/formatDate.js'
 
 console.log('webAdressApi', webAdressApi)
 
@@ -213,8 +214,8 @@ async function query() {
   const result = await webAdressApi.queryWebsite(params)
   if (result.status) {
     tableData.value = result.data.map(item => {
-      item.create_time = new Date(item.create_time).toLocaleString()
-      item.update_time = new Date(item.update_time).toLocaleString()
+      item.create_time = formatDate(item.create_time)
+      item.update_time = formatDate(item.update_time)
       return item
     })
   } else {
@@ -233,8 +234,8 @@ const getAllData = async () => {
   const result = await webAdressApi.queryWebsite(params)
   if (result.status) {
     dataList = result.data.map(item => {
-      item.create_time = new Date(item.create_time).toLocaleString()
-      item.update_time = new Date(item.update_time).toLocaleString()
+      item.create_time = formatDate(item.create_time)
+      item.update_time = formatDate(item.update_time)
       return item
     })
   } else {

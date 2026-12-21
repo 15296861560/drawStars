@@ -75,6 +75,7 @@ import { exportFile } from '@/utils/commom/importAndExport.ts'
 import router from '@/router'
 import { findReq } from '@/assets/js/api'
 import { getFileSha256, bumpPatchVersion } from '@/utils/tool'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const $t = i18n.global.t
 
@@ -254,8 +255,8 @@ async function query() {
     const { records, total } = result.data
 
     tableData.value = records.map(item => {
-      item.create_time = new Date(item.create_time).toLocaleString()
-      item.update_time = new Date(item.update_time).toLocaleString()
+      item.create_time = formatDate(item.create_time)
+      item.update_time = formatDate(item.update_time)
       return item
     })
 
@@ -275,8 +276,8 @@ const getAllData = async () => {
   if (result.status) {
     const records = result.data?.records || result.data || []
     dataList = (Array.isArray(records) ? records : []).map(item => {
-      item.create_time = new Date(item.create_time).toLocaleString()
-      item.update_time = new Date(item.update_time).toLocaleString()
+      item.create_time = formatDate(item.create_time)
+      item.update_time = formatDate(item.update_time)
       return item
     })
   }

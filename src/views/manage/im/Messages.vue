@@ -16,6 +16,7 @@ import { reactive, ref, defineAsyncComponent } from 'vue'
 import { Search, Refresh } from '@element-plus/icons-vue'
 import { showTips } from '@/utils/message/showTips.js'
 import { adminApi } from '@/api/im'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const BaseTable = defineAsyncComponent(
   () => import('@/components/base/form/BaseTable.vue')
@@ -63,12 +64,9 @@ const tableFields = [
   { fieldName: 'serverTimeText', label: '时间', width: 170, align: 'center' }
 ]
 
-function fmtTime(t: string): string {
-  const n = Number(t)
-  if (!n) return '-'
-  const d = new Date(n > 1e12 ? n : n)
-  const pad = (x: number) => String(x).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+function fmtTime(t: string | number): string {
+  if (!t) return '-'
+  return formatDate(t) || '-'
 }
 
 async function query() {

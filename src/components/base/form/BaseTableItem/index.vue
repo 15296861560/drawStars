@@ -35,12 +35,13 @@
       >{{ field }}</el-link
     >
 
-    <span v-else>{{ field }}</span>
+    <span v-else>{{ displayField }}</span>
   </div>
 </template>
 <script setup lang="ts">
 import { computed, toRefs } from 'vue'
 import type { AnyObject } from '@/types/global'
+import { formatTableCellTime } from '@/utils/commom/formatDate.js'
 
 const TABLE_ITEM_TYPE = {
   text: 'text',
@@ -78,6 +79,9 @@ const fieldModel = computed({
   set: val => emit('update:field', val)
 })
 
+/** 表格文本列兜底：ISO 时间字符串 / Date 统一格式化为 yyyy-MM-dd HH:mm:ss */
+const displayField = computed(() => formatTableCellTime(props.field))
+
 const matchedOption = computed(() => {
   const list = options?.value
   if (!list?.length) return undefined
@@ -91,7 +95,8 @@ const tagLabel = computed(() => {
     return String(matchedOption.value[labelKey])
   }
   if (props.field === '' || props.field == null) return '-'
-  return String(props.field)
+  const formatted = formatTableCellTime(props.field)
+  return typeof formatted === 'string' ? formatted : String(formatted)
 })
 
 const tagType = computed(() => {

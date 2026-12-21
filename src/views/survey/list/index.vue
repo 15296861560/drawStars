@@ -80,7 +80,7 @@
             <el-tag size="small" type="info">{{ typeLabel(item.type) }}</el-tag>
             <span>回收 {{ item.responseCount ?? 0 }}</span>
           </div>
-          <div class="card-time">{{ item.createdAt || '-' }}</div>
+          <div class="card-time">{{ formatDate(item.createdAt) || '-' }}</div>
           <div class="card-actions">
             <el-button
               v-permission="'survey:questionnaire:update'"
@@ -136,9 +136,11 @@
 
       <base-table
         v-else
+        ref="tableRef"
         :options="tableOptions"
         :page="pageInfo"
         max-height="700"
+        @selection-change="handleSelectionChange"
       />
     </div>
 
@@ -170,7 +172,7 @@
 import { defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Grid, List, Plus, RefreshLeft, Search } from '@element-plus/icons-vue'
+import { CircleClose, Delete, Grid, List, Plus, RefreshLeft, Search, VideoPause } from '@element-plus/icons-vue'
 import type {
   PublishConfig,
   Survey,
@@ -184,6 +186,7 @@ import {
   pauseSurvey,
   closeSurvey
 } from '@/api/survey'
+import { permissionStore } from '@/stores/permission'
 import PublishDialog from '../components/PublishDialog.vue'
 import ShareDialog from '../components/ShareDialog.vue'
 import formatDate from '@/utils/commom/formatDate.js'
@@ -342,6 +345,95 @@ async function doDelete(item: Survey) {
   }
 }
 
+// ---------- 表格模式：批量操作 ----------
+const tableRef = ref()
+const selectedRows = ref<Survey[]>([])
+const perm = permissionStore()
+
+function handleSelectionChange(rows: Survey[]) {
+  selectedRows.value = rows
+}
+
+/** 目标状态说明文案，用于确认弹窗 */
+function buildConfirmContent(label: string, targets: Survey[]) {
+  const titles = targets.map(t => t.title).slice(0, 5)
+  const more =
+    targets.length > titles.length ? ` 等 ${targets.length} 份` : ''
+  return `将对以下 ${targets.length} 份问卷执行「${label}」：${titles.join('、')}${more}`
+}
+
+/** 批量执行：逐个调用单份接口，部分失败时汇总提示 */
+async function runBatch(
+  targets: Survey[],
+  label: string,
+  runner: (item: Survey) => Promise<unknown>
+) {
+  let ok = 0
+  const fails: string[] = []
+  await Promise.all(
+    targets.map(async t => {
+      try {
+        await runner(t)
+        ok++
+      } catch (e: any) {
+        fails.push(`${t.title}：${e?.message || '操作失败'}`)
+      }
+    })
+  )
+  selectedRows.value = []
+  if (fails.length) {
+    ElMessage.warning(
+      `成功 ${ok} 份，失败 ${fails.length} 份。${
+        fails[0]
+      }（失败详情见控制台）`
+    )
+    console.warn(`[批量${label}]失败明细`, fails)
+  } else {
+    ElMessage.success(`${label}完成，共 ${ok} 份`)
+  }
+  query()
+}
+
+function batchPause() {
+  const targets = selectedRows.value.filter(r => r.status === 'published')
+  if (!targets.length) {
+    ElMessage.warning('选中的问卷中没有「已发布」状态，仅已发布可暂停')
+    return
+  }
+  ElMessageBox.confirm(buildConfirmContent('暂停', targets), '批量暂停', {
+    type: 'warning',
+    confirmButtonText: '确认暂停'
+  })
+    .then(() => runBatch(targets, '暂停', t => pauseSurvey(t.id!)))
+    .catch(() => {})
+}
+
+function batchClose() {
+  const targets = selectedRows.value.filter(
+    r => r.status === 'published' || r.status === 'paused'
+  )
+  if (!targets.length) {
+    ElMessage.warning('选中的问卷中没有「已发布」或「已暂停」状态')
+    return
+  }
+  ElMessageBox.confirm(buildConfirmContent('结束', targets), '批量结束', {
+    type: 'warning',
+    confirmButtonText: '确认结束'
+  })
+    .then(() => runBatch(targets, '结束', t => closeSurvey(t.id!)))
+    .catch(() => {})
+}
+
+function batchDelete() {
+  if (!selectedRows.value.length) return
+  ElMessageBox.confirm(buildConfirmContent('删除', selectedRows.value), '批量删除', {
+    type: 'warning',
+    confirmButtonText: '确认删除'
+  })
+    .then(() => runBatch(selectedRows.value, '删除', t => removeSurvey(t.id!)))
+    .catch(() => {})
+}
+
 const tableOptions = reactive({
   tableData: list,
   tableFields: [
@@ -355,6 +447,37 @@ const tableOptions = reactive({
     { fieldName: 'typeLabel', label: '类型', type: 'text', width: 90 },
     { fieldName: 'responseCount', label: '回收', type: 'text', width: 80 },
     { fieldName: 'createdAt', label: '创建时间', type: 'text', minWidth: 160 }
+  ],
+  showSelection: true,
+  tableOperate: [
+    {
+      label: '批量暂停',
+      type: 'warning',
+      icon: VideoPause,
+      show: () => perm.hasPermission('survey:questionnaire:publish'),
+      disabled: () =>
+        !selectedRows.value.some(r => r.status === 'published'),
+      action: batchPause
+    },
+    {
+      label: '批量结束',
+      type: 'warning',
+      icon: CircleClose,
+      show: () => perm.hasPermission('survey:questionnaire:publish'),
+      disabled: () =>
+        !selectedRows.value.some(
+          r => r.status === 'published' || r.status === 'paused'
+        ),
+      action: batchClose
+    },
+    {
+      label: '批量删除',
+      type: 'danger',
+      icon: Delete,
+      show: () => perm.hasPermission('survey:questionnaire:delete'),
+      disabled: () => !selectedRows.value.length,
+      action: batchDelete
+    }
   ],
   pageTableOperate: [
     { label: '编辑', type: 'primary', action: (row: Survey) => goEdit(row) },

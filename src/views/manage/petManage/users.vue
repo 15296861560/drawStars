@@ -103,7 +103,7 @@
 
           <h4 class="pet-h">互动足迹</h4>
           <el-timeline>
-            <el-timeline-item v-for="e in detail.events" :key="e.id" :timestamp="e.createdAt">
+            <el-timeline-item v-for="e in detail.events" :key="e.id" :timestamp="formatDate(e.createdAt)">
               {{ e.title }}
             </el-timeline-item>
           </el-timeline>
@@ -118,6 +118,7 @@ import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getPetUserDetail, getPetUsers } from '@/api/pet'
 import type { PetUserDetail, PetUserRow } from '@/types/pet'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const keyword = ref('')
 const list = ref<PetUserRow[]>([])

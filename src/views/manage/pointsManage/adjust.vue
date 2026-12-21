@@ -168,6 +168,7 @@ import type { PointsTransaction } from '@/types/points'
 import userManageApi from '@/assets/js/api/userManageController/userManageApi.js'
 import { userInfoStore } from '@/stores/user-info'
 import { showTips } from '@/utils/message/showTips.js'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const userStore = userInfoStore()
 const formRef = ref<FormInstance>()
@@ -214,7 +215,7 @@ function formatUserLabel(item: any) {
 
 function formatTime(time?: string) {
   if (!time) return '-'
-  return new Date(time).toLocaleString('zh-CN')
+  return formatDate(time) || '-'
 }
 
 async function searchUsers(keyword: string) {

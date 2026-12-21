@@ -121,6 +121,7 @@ import { usePointsTransactions } from '@/composables/usePoints'
 import type { PointsSource } from '@/types/points'
 import { userInfoStore } from '@/stores/user-info'
 import { pointsSourceLabel } from '@/utils/points-labels'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const props = defineProps<{
   modelValue: boolean
@@ -145,12 +146,7 @@ const pageSize = ref(10)
 const total = ref(0)
 
 function formatTime(time: string) {
-  return new Date(time).toLocaleString('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+  return formatDate(time)
 }
 
 async function handleFilter() {

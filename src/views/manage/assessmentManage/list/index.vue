@@ -96,7 +96,7 @@
         </el-table-column>
         <el-table-column label="上架时间" width="160">
           <template #default="{ row }">
-            <span class="t-sub">{{ row.publishedAt || '—' }}</span>
+            <span class="t-sub">{{ formatDate(row.publishedAt) || '—' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="150" fixed="right">
@@ -251,6 +251,7 @@ import { Goods, Plus, Search } from '@element-plus/icons-vue'
 import { createInfo, listInfos, publishInfo, updateInfo } from '@/api/assessment'
 import type { AssessmentInfo, AssessInfoStatus } from '@/types/assessment'
 import { ASSESSMENT_TYPE_REGISTRY } from '@/config/assessment-registry'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const PageHero = defineAsyncComponent(
   () => import('@/components/base/PageHero/index.vue')

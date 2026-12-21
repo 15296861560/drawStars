@@ -16,7 +16,7 @@
         <el-timeline-item
           v-for="(item, index) in commitInfoList"
           :key="index"
-          :timestamp="new Date(item.date).toLocaleString()"
+          :timestamp="formatDate(item.date)"
           :color="index == 0 ? '#0bbd87' : ''"
         >
           {{ item.feat }}
@@ -30,6 +30,7 @@
 import axios from 'axios'
 import { onMounted, reactive } from 'vue'
 import { showTips } from '@/utils/message/showTips.js'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const commitInfoList = reactive([])
 

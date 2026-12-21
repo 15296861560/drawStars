@@ -173,7 +173,7 @@
               detail.description || '暂无描述'
             }}</el-descriptions-item>
             <el-descriptions-item label="更新时间" :span="2">{{
-              detail.updatedAt
+              formatDate(detail.updatedAt) || '—'
             }}</el-descriptions-item>
           </el-descriptions>
 
@@ -289,6 +289,7 @@ import type {
   TemplatePayload
 } from '@/types/workflow'
 import { Present } from '@element-plus/icons-vue'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const PageHero = defineAsyncComponent(
   () => import('@/components/base/PageHero/index.vue')

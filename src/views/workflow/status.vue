@@ -212,6 +212,7 @@ import {
   getExecutionLogs,
   getMyExecutions
 } from '@/api/workflow'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const loading = ref(false)
 const list = ref<WorkflowExecution[]>([])
@@ -313,7 +314,7 @@ function stepTagType(s: string) {
 
 function formatTime(s: string | null) {
   if (!s) return '-'
-  return new Date(s).toLocaleString('zh-CN')
+  return formatDate(s) || '-'
 }
 
 function formatDuration(ms: number | null) {

@@ -115,7 +115,7 @@
         </el-table-column>
         <el-table-column label="更新时间" width="160">
           <template #default="{ row }">
-            <span class="cc-sub break">{{ row.updatedAt || '—' }}</span>
+            <span class="cc-sub break">{{ formatDate(row.updatedAt) || '—' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="230" fixed="right">
@@ -251,6 +251,7 @@ import {
   updateReplyRule
 } from '@/api/assessment'
 import type { AssessmentChannel, AssessmentInfo, AssessmentReplyRule, ReplyRuleType } from '@/types/assessment'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const PageHero = defineAsyncComponent(
   () => import('@/components/base/PageHero/index.vue')

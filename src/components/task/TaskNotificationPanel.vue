@@ -34,6 +34,7 @@ import { ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { taskStore } from '@/stores/task'
 import type { TaskNotification } from '@/types/task'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const props = defineProps<{
   modelValue: boolean
@@ -48,9 +49,7 @@ const loading = ref(false)
 
 function formatTime(iso: string) {
   if (!iso) return ''
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleString('zh-CN')
+  return formatDate(iso)
 }
 
 async function load() {

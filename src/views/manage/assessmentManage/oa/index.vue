@@ -7,7 +7,7 @@
       <template #side>
         <span class="page-hero__pill">
           <el-icon :size="14"><Clock /></el-icon>
-          最近更新：{{ form.updatedAt || '—' }}
+          最近更新：{{ formatDate(form.updatedAt) || '—' }}
         </span>
         <el-button type="primary" class="page-hero__btn" :loading="saving" @click="save">
           保存配置
@@ -287,6 +287,7 @@ import { Clock } from '@element-plus/icons-vue'
 import { getOaConfig, updateOaConfig } from '@/api/assessment'
 import type { AssessmentOaConfig } from '@/types/assessment'
 import { OA_GUIDE_DEFAULTS } from '@/config/assessment-registry'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const PageHero = defineAsyncComponent(
   () => import('@/components/base/PageHero/index.vue')

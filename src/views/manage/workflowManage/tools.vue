@@ -276,6 +276,7 @@ import {
   toolCategoryText
 } from './config/toolsSchema'
 import { SetUp } from '@element-plus/icons-vue'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const BaseDialog = defineAsyncComponent(
   () => import('@/components/base/form/BaseDialog.vue')
@@ -310,7 +311,7 @@ function categoryText(c: string) {
 
 function formatTime(s: string | null) {
   if (!s) return '-'
-  return new Date(s).toLocaleString('zh-CN')
+  return formatDate(s) || '-'
 }
 
 function formatDuration(ms: number | null | undefined) {

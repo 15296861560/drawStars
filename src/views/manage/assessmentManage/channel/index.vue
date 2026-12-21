@@ -143,7 +143,7 @@
         </el-table-column>
         <el-table-column label="创建时间" width="160">
           <template #default="{ row }">
-            <span class="cc-sub">{{ row.createdAt || '—' }}</span>
+            <span class="cc-sub">{{ formatDate(row.createdAt) || '—' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="200" fixed="right">
@@ -296,6 +296,7 @@ import {
 } from '@/api/assessment'
 import type { AssessmentChannel, AssessmentInfo, ChannelSource } from '@/types/assessment'
 import { renderQrDataUrl } from '@/views/assessment/components/render-qr'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const PageHero = defineAsyncComponent(
   () => import('@/components/base/PageHero/index.vue')

@@ -78,6 +78,7 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { adminApi } from '@/api/im'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const tab = ref('config')
 
@@ -161,10 +162,9 @@ async function addCategory() {
   }
 }
 
-function fmtTime(t: string): string {
-  const n = Number(t)
-  if (!n) return ''
-  return new Date(n > 1e12 ? n : n).toLocaleString()
+function fmtTime(t: string | number): string {
+  if (!t) return ''
+  return formatDate(t)
 }
 
 onMounted(() => {

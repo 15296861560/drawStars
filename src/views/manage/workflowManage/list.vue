@@ -433,6 +433,7 @@ import {
 import MenuIcon from '@/components/layout/MenuIcon.vue'
 import { dialogFields } from './config/listSchema'
 import { Share } from '@element-plus/icons-vue'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const BaseDialog = defineAsyncComponent(
   () => import('@/components/base/form/BaseDialog.vue')
@@ -524,10 +525,7 @@ const isRecycle = computed(() => query.status === 'RECYCLE')
 
 function formatTime(t?: string | null) {
   if (!t) return '-'
-  const d = new Date(t)
-  return Number.isNaN(d.getTime())
-    ? '-'
-    : d.toLocaleString('zh-CN', { hour12: false })
+  return formatDate(t) || '-'
 }
 
 function rowTags(row: Workflow): string[] {

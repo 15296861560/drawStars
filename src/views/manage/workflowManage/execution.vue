@@ -289,6 +289,7 @@ import {
   getExecutionLogs,
   rerunExecution
 } from '@/api/workflow'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -409,7 +410,7 @@ function nodeStatusText(log: ExecutionStepLog) {
 
 function formatTime(s: string | null) {
   if (!s) return '-'
-  return new Date(s).toLocaleString('zh-CN')
+  return formatDate(s) || '-'
 }
 
 function formatDuration(ms: number | null) {

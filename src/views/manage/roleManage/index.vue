@@ -171,6 +171,7 @@ import {
 import roleApi from '@/assets/js/api/roleController/roleApi.js'
 import menuApi from '@/assets/js/api/menuController/menuApi.js'
 import { showTips } from '@/utils/message/showTips.js'
+import formatDate from '@/utils/commom/formatDate.js'
 import { exportFile } from '@/utils/commom/importAndExport.ts'
 import { tableFields } from './config/schema'
 import { permissionStore } from '@/stores/permission'
@@ -260,10 +261,7 @@ function markTreeDisabled(nodes, disabled) {
 
 const formatTime = ts => {
   if (!ts) return '-'
-  const d = new Date(Number(ts))
-  if (Number.isNaN(d.getTime())) return '-'
-  const pad = n => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+  return formatDate(ts) || '-'
 }
 
 const handleSelectionChange = rows => {

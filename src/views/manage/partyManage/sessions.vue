@@ -59,9 +59,9 @@
             <el-descriptions-item label="难度">{{ levelLabel(detail.level) }}</el-descriptions-item>
             <el-descriptions-item label="回合进度">{{ detail.currentRound }} / {{ detail.rounds }}</el-descriptions-item>
             <el-descriptions-item label="默认惩罚">{{ detail.penaltyText || '—' }}</el-descriptions-item>
-            <el-descriptions-item label="创建时间">{{ detail.createdAt }}</el-descriptions-item>
+            <el-descriptions-item label="创建时间">{{ fmtTime(detail.createdAt) }}</el-descriptions-item>
             <el-descriptions-item label="开局 / 关闭">
-              {{ detail.startedAt || '—' }} / {{ detail.closedAt || '—' }}
+              {{ fmtTime(detail.startedAt) }} / {{ fmtTime(detail.closedAt) }}
             </el-descriptions-item>
           </el-descriptions>
 
@@ -79,7 +79,7 @@
               </template>
             </el-table-column>
             <el-table-column prop="joinedAt" label="入座时间" width="170" align="center">
-              <template #default="{ row }">{{ row.joinedAt || '—' }}</template>
+              <template #default="{ row }">{{ fmtTime(row.joinedAt) }}</template>
             </el-table-column>
           </el-table>
 
@@ -119,6 +119,7 @@ import type {
   PartySessionRow,
   PartySessionStatus
 } from '@/types/party'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const BaseTable = defineAsyncComponent(() => import('@/components/base/form/BaseTable.vue'))
 const FilterBar = defineAsyncComponent(() => import('@/components/base/FilterBar/index.vue'))
@@ -182,6 +183,11 @@ function statusLabel(status: string) {
 function levelLabel(level: string) {
   const hit = PARTY_LEVEL_OPTIONS.find(op => op.value === level)
   return hit ? hit.label : level
+}
+
+function fmtTime(value?: string | null) {
+  if (!value) return '—'
+  return formatDate(value) || '—'
 }
 
 function formatJson(data: unknown) {

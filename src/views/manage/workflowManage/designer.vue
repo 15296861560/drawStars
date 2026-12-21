@@ -661,6 +661,7 @@ import type {
   WorkflowPayload,
   WorkflowTool
 } from '@/types/workflow'
+import formatDate from '@/utils/commom/formatDate.js'
 
 defineOptions({ name: 'WorkflowDesigner' })
 
@@ -1438,7 +1439,7 @@ function statusTagType(
 
 function formatTime(value: string): string {
   if (!value) return '-'
-  return String(value).replace('T', ' ').slice(0, 19)
+  return formatDate(value) || '-'
 }
 
 function onKeydown(e: KeyboardEvent) {
