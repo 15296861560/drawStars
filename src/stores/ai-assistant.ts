@@ -10,6 +10,7 @@ import type {
 import * as aiApi from '@/api/ai-assistant'
 import { stopTts } from '@/composables/useTts'
 import { trackEvent } from '@/plugins/tracker'
+import { permissionStore } from '@/stores/permission'
 
 const PANEL_DEFAULT: AiPanelLayout = {
   x: -1,
@@ -103,6 +104,12 @@ export const aiAssistantStore = defineStore(
         if (conv.title === '新对话' && userText) {
           conv.title = userText.slice(0, 16) || '新对话'
         }
+      }
+      // 菜单配置技能可能已改动菜单：刷新权限缓存，让侧边栏立即同步
+      if (assistant.capabilityId === 'menu-config') {
+        permissionStore()
+          .loadPermission()
+          .catch(() => {})
       }
     }
 
