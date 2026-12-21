@@ -29,8 +29,18 @@
           title="等级公式（只读）：升下一级所需成长 = 100 +（当前等级 - 1）× 50；等级上限不可在后台修改。"
           style="margin-bottom: 18px"
         />
-        <el-form label-width="200px" label-position="left">
-          <el-form-item v-for="key in fieldKeys" :key="key" :label="labelOf(key)">
+        <el-form
+          label-width="200px"
+          label-position="left"
+          :class="{ 'compact-form': group === 'economy' }"
+        >
+          <el-form-item
+            v-for="key in fieldKeys"
+            :key="key"
+            :label="labelOf(key)"
+            :label-position="isCompactField(key) ? 'top' : undefined"
+            :class="{ 'compact-item': isCompactField(key) }"
+          >
             <el-switch v-if="typeof config[key] === 'boolean'" v-model="config[key]" :disabled="readonly" />
             <el-input-number
               v-else-if="typeof config[key] === 'number'"
@@ -443,6 +453,12 @@ function labelOf(key: string) {
   return LABELS[key] || key
 }
 
+function isCompactField(key: string) {
+  if (group.value !== 'economy' || key === 'airdropMode') return false
+  const value = config.value[key]
+  return typeof value === 'boolean' || typeof value === 'number' || typeof value === 'string'
+}
+
 function startEdit() {
   editing.value = true
 }
@@ -689,6 +705,22 @@ watch(() => route.fullPath, load, { immediate: true })
 <style scoped>
 .pet-card {
   margin-top: 16px;
+}
+.compact-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  column-gap: 32px;
+}
+.compact-form :deep(.el-form-item) {
+  grid-column: 1 / -1;
+}
+.compact-form :deep(.el-form-item.compact-item) {
+  grid-column: auto;
+  margin-bottom: 14px;
+}
+.compact-form :deep(.compact-item .el-input-number),
+.compact-form :deep(.compact-item .el-input) {
+  width: 100%;
 }
 .config-array {
   width: min(100%, 1080px);
