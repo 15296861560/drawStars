@@ -170,6 +170,47 @@
                 <el-input-number v-model="config[key][itemKey]" :min="0" :step="1" :disabled="readonly" />
               </div>
             </div>
+            <div v-else-if="isBetField(key)" class="bet-config">
+              <div class="array-toolbar">
+                <el-button
+                  v-if="!readonly"
+                  size="small"
+                  type="primary"
+                  plain
+                  :disabled="(config[key] || []).length >= 10"
+                  @click="addBet"
+                >
+                  新增档位
+                </el-button>
+                <span class="field-tip">
+                  共 {{ (config[key] || []).length }} 档（需配置 1-10 档，金额不小于 0）
+                </span>
+              </div>
+              <div v-if="(config[key] || []).length" class="bet-list">
+                <div v-for="(_, index) in config[key]" :key="index" class="bet-item">
+                  <span class="bet-index">第 {{ index + 1 }} 档</span>
+                  <el-input-number
+                    v-model="config[key][index]"
+                    :min="0"
+                    :step="1"
+                    :precision="0"
+                    :disabled="readonly"
+                    controls-position="right"
+                    style="width: 180px"
+                  />
+                  <el-button
+                    v-if="!readonly"
+                    link
+                    type="danger"
+                    :disabled="(config[key] || []).length <= 1"
+                    @click="removeBet(index)"
+                  >
+                    删除
+                  </el-button>
+                </div>
+              </div>
+              <div v-else class="field-tip">暂无押注档位，请至少新增 1 档</div>
+            </div>
             <el-input
               v-else
               v-model="drafts[key]"
@@ -326,6 +367,24 @@ function isObjectMapField(key: string) {
   return key === 'feedPrices'
 }
 
+function isBetField(key: string) {
+  return group.value === 'gomoku' && key === 'bets'
+}
+
+function addBet() {
+  if (!Array.isArray(config.value.bets)) config.value.bets = []
+  const list = config.value.bets
+  if (list.length >= 10) return
+  const last = list.length ? Number(list[list.length - 1]) : 0
+  list.push(Number.isFinite(last) ? last + 10 : 10)
+}
+
+function removeBet(index: number) {
+  const list = config.value.bets
+  if (!Array.isArray(list) || list.length <= 1) return
+  list.splice(index, 1)
+}
+
 function isPrizeField(key: string) {
   return key === 'lotteryPrizes' || key === 'airdropPrizes'
 }
@@ -432,7 +491,7 @@ const LABELS: Record<string, string> = {
   airdropFixed: '空投固定奖励',
   airdropPrizes: '空投奖池',
   feedPrices: '食物价格',
-  bets: '押注档位（JSON）',
+  bets: '押注档位',
   dailyLimit: '每日对局上限',
   turnSeconds: '步时（秒）',
   timeoutLimit: '超时判负次数',
@@ -481,6 +540,10 @@ async function load() {
     Object.keys(drafts).forEach(k => delete drafts[k])
     Object.keys(data).forEach((key) => {
       const val = (data as any)[key]
+      if (isBetField(key)) {
+        config.value.bets = Array.isArray(val) ? val.map((item: unknown) => Number(item)) : []
+        return
+      }
       if (
         val !== null &&
         typeof val === 'object' &&
@@ -612,10 +675,19 @@ function validatePayload(payload: Record<string, any>) {
     }
   }
   if (group.value === 'gomoku') {
-    if (!Array.isArray(payload.bets) || !payload.bets.length || payload.bets.some((value: unknown) => {
+    const bets = payload.bets
+    if (!Array.isArray(bets) || bets.length < 1 || bets.length > 10) {
+      return '押注档位需配置 1-10 档'
+    }
+    for (const value of bets) {
+      if (value === null || value === undefined || value === '') {
+        return '押注档位金额不能为空'
+      }
       const number = Number(value)
-      return !Number.isFinite(number) || !Number.isInteger(number) || number <= 0
-    })) return '押注档位必须为正整数数组'
+      if (!Number.isFinite(number) || !Number.isInteger(number) || number < 0) {
+        return '押注档位金额必须为不小于 0 的整数'
+      }
+    }
     if (!Number.isFinite(Number(payload.winRate)) || Number(payload.winRate) <= 0 || Number(payload.winRate) > 1) {
       return '胜者结算比例必须在 0-1 之间'
     }
@@ -766,5 +838,23 @@ watch(() => route.fullPath, load, { immediate: true })
   display: flex;
   align-items: center;
   gap: 10px;
+}
+.bet-config {
+  width: min(100%, 1080px);
+}
+.bet-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.bet-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bet-index {
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  white-space: nowrap;
 }
 </style>
