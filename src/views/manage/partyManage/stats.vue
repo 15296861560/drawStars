@@ -6,7 +6,7 @@
     >
       <template #side>
         <span v-if="stats" class="page-hero__pill">
-          {{ stats.range.start }} ~ {{ stats.range.end }}
+          {{ formatDate(stats.range.start) }} ~ {{ formatDate(stats.range.end) }}
         </span>
       </template>
     </page-hero>
@@ -92,6 +92,7 @@ import { getPartyStats } from '@/api/party'
 import { PARTY_GAME_META, PARTY_GAME_TYPES } from '@/types/party'
 import type { PartyStatsQuery, PartyStatsResult } from '@/types/party'
 import BasicEchart from '@/components/echarts/BasicEchart.vue'
+import formatDate from '@/utils/commom/formatDate.js'
 
 const FilterBar = defineAsyncComponent(() => import('@/components/base/FilterBar/index.vue'))
 const PageHero = defineAsyncComponent(() => import('@/components/base/PageHero/index.vue'))
