@@ -36,18 +36,73 @@
               :step="numberStep(key)"
               :disabled="group === 'base' && key === 'maxLevel'"
             />
+            <div v-else-if="group === 'economy' && key === 'airdropMode'" class="airdrop-mode">
+              <el-radio-group v-model="config[key]">
+                <el-radio-button value="pool">奖池中随机发放（当天发完即止）</el-radio-button>
+                <el-radio-button value="fixed">指定投放固定奖励</el-radio-button>
+              </el-radio-group>
+              <div class="field-tip">
+                {{
+                  config[key] === 'fixed'
+                    ? '每日空投按指定奖励发放，每人每日一次。'
+                    : '每日空投从奖池按概率随机抽取，各奖励按每日数量限量，发完即止。'
+                }}
+              </div>
+            </div>
             <el-input
               v-else-if="typeof config[key] === 'string'"
               v-model="config[key]"
               style="max-width: 420px"
             />
+            <div
+              v-else-if="group === 'economy' && key === 'airdropFixed' && config.airdropFixed"
+              class="fixed-reward"
+              :class="{ 'is-disabled': config.airdropMode !== 'fixed' }"
+            >
+              <el-select
+                v-model="config.airdropFixed.type"
+                style="width: 140px"
+                :disabled="config.airdropMode !== 'fixed'"
+              >
+                <el-option label="金币" value="coin" />
+                <el-option label="道具" value="item" />
+                <el-option label="兑换券" value="voucher" />
+              </el-select>
+              <el-select
+                v-if="config.airdropFixed.type === 'item'"
+                v-model="config.airdropFixed.itemKey"
+                style="width: 140px"
+                :disabled="config.airdropMode !== 'fixed'"
+              >
+                <el-option
+                  v-for="(label, itemKey) in ITEM_LABELS"
+                  :key="itemKey"
+                  :label="label"
+                  :value="itemKey"
+                />
+              </el-select>
+              <el-input-number
+                v-model="config.airdropFixed.value"
+                :min="1"
+                :step="1"
+                :disabled="config.airdropMode !== 'fixed'"
+              />
+              <span class="field-tip">发放奖励：{{ fixedRewardName }}</span>
+            </div>
             <div v-else-if="isObjectArrayField(key)" class="config-array">
               <div
                 v-if="isPrizeField(key)"
                 class="probability-tip"
-                :class="{ 'is-error': !probabilityValid(key) }"
+                :class="{ 'is-error': isPrizeProbabilityRequired(key) && !probabilityValid(key) }"
               >
-                概率合计：{{ probabilityTotal(key) }}%（必须为 100%）
+                <template v-if="isPrizeProbabilityRequired(key)">
+                  概率合计：{{ probabilityTotal(key) }}%（必须为 100%）
+                </template>
+                <template v-else>当前为固定奖励模式，奖池暂不参与发放与概率校验</template>
+              </div>
+              <div v-if="isPrizeField(key)" class="array-toolbar">
+                <el-button size="small" type="primary" plain @click="addPrize(key)">新增奖励</el-button>
+                <span class="field-tip">共 {{ (config[key] || []).length }} 条</span>
               </div>
               <el-table :data="config[key]" border size="small">
                 <el-table-column
@@ -77,6 +132,11 @@
                       v-model="row[column.field]"
                       :disabled="key === 'durations' && column.field === 'key'"
                     />
+                  </template>
+                </el-table-column>
+                <el-table-column v-if="isPrizeField(key)" label="操作" width="80" fixed="right">
+                  <template #default="{ $index }">
+                    <el-button link type="danger" @click="removePrize(key, $index)">删除</el-button>
                   </template>
                 </el-table-column>
               </el-table>
@@ -214,11 +274,21 @@ const ARRAY_SCHEMAS: Record<string, ArrayColumn[]> = {
     { field: 'name', label: '奖励名称', width: 140 },
     { field: 'type', label: '类型', width: 110 },
     { field: 'value', label: '数值', numeric: true, width: 100 },
-    { field: 'prob', label: '概率（%）', numeric: true, width: 120 },
-    { field: 'itemKey', label: '道具标识', width: 120 }
+    { field: 'prob', label: '概率（%）', numeric: true, width: 110 },
+    { field: 'stock', label: '每日数量（0不限）', numeric: true, width: 140 },
+    { field: 'itemKey', label: '道具标识', width: 110 }
   ]
 }
 const ITEM_LABELS: Record<string, string> = { cat_food: '小鱼干', can: '肉罐头', fish: '风干鱼' }
+
+const fixedRewardName = computed(() => {
+  const fixed = config.value.airdropFixed
+  if (!fixed || typeof fixed !== 'object') return ''
+  const value = Math.max(0, Math.floor(Number(fixed.value) || 0))
+  if (fixed.type === 'voucher') return `兑换券 ×${value}`
+  if (fixed.type === 'item') return `${ITEM_LABELS[fixed.itemKey] || '未选择道具'} ×${value}`
+  return `${value} 金币`
+})
 
 function isObjectArrayField(key: string) {
   return Object.prototype.hasOwnProperty.call(ARRAY_SCHEMAS, key)
@@ -230,6 +300,50 @@ function isObjectMapField(key: string) {
 
 function isPrizeField(key: string) {
   return key === 'lotteryPrizes' || key === 'airdropPrizes'
+}
+
+function isPrizeProbabilityRequired(key: string) {
+  if (key === 'airdropPrizes') return config.value.airdropMode !== 'fixed'
+  return true
+}
+
+function uniquePrizeKey(key: string) {
+  const list = Array.isArray(config.value[key]) ? config.value[key] : []
+  const exists = new Set(list.map((item: any) => String(item?.key || '')))
+  let index = 1
+  while (exists.has(`prize_${index}`)) index += 1
+  return `prize_${index}`
+}
+
+function addPrize(key: string) {
+  if (!Array.isArray(config.value[key])) config.value[key] = []
+  const item: Record<string, any> = {
+    key: uniquePrizeKey(key),
+    name: '新奖励',
+    type: 'coin',
+    value: 10,
+    prob: 10
+  }
+  if (key === 'lotteryPrizes') item.pityValue = 10
+  if (key === 'airdropPrizes') item.stock = 10
+  config.value[key].push(item)
+}
+
+async function removePrize(key: string, index: number) {
+  const list = config.value[key]
+  if (!Array.isArray(list)) return
+  const row = list[index]
+  if (!row) return
+  try {
+    await ElMessageBox.confirm(
+      `确认删除奖励「${row.name || row.key || ''}」吗？保存配置后生效。`,
+      '删除奖励',
+      { type: 'warning', confirmButtonText: '确认删除', cancelButtonText: '取消' }
+    )
+  } catch {
+    return
+  }
+  list.splice(index, 1)
 }
 
 function arrayColumns(key: string) {
@@ -286,6 +400,8 @@ const LABELS: Record<string, string> = {
   lotteryDailyLimit: '每日抽奖次数',
   priestLimit: '抽奖保底次数',
   lotteryPrizes: '抽奖奖池',
+  airdropMode: '空投发放方式',
+  airdropFixed: '空投固定奖励',
   airdropPrizes: '空投奖池',
   feedPrices: '食物价格',
   bets: '押注档位（JSON）',
@@ -323,7 +439,13 @@ async function load() {
     Object.keys(drafts).forEach(k => delete drafts[k])
     Object.keys(data).forEach((key) => {
       const val = (data as any)[key]
-      if (val !== null && typeof val === 'object' && !isObjectArrayField(key) && !isObjectMapField(key)) {
+      if (
+        val !== null &&
+        typeof val === 'object' &&
+        !isObjectArrayField(key) &&
+        !isObjectMapField(key) &&
+        key !== 'airdropFixed'
+      ) {
         drafts[key] = JSON.stringify(val, null, 2)
       }
     })
@@ -353,12 +475,71 @@ function validatePayload(payload: Record<string, any>) {
     }
   }
   if (group.value === 'economy') {
-    for (const key of ['lotteryPrizes', 'airdropPrizes']) {
-      if (!probabilityValid(key)) return `${labelOf(key)}的单项概率须在 0-100 之间，且合计必须为 100%`
-      for (const item of payload[key]) {
-        if (!String(item.key || '').trim() || !String(item.name || '').trim()) return `${labelOf(key)}的标识与名称不能为空`
-        if (!Number.isFinite(Number(item.value)) || Number(item.value) < 0) return `${labelOf(key)}的奖励数值不合法`
-        if (item.type === 'item' && !String(item.itemKey || '').trim()) return `${labelOf(key)}的道具奖励必须填写道具标识`
+    const airdropMode = payload.airdropMode === 'fixed' ? 'fixed' : 'pool'
+    if (payload.airdropMode !== undefined && !['pool', 'fixed'].includes(String(payload.airdropMode))) {
+      return '空投发放方式不合法'
+    }
+    const pools = [
+      { key: 'lotteryPrizes', label: '抽奖奖池', required: true },
+      { key: 'airdropPrizes', label: '空投奖池', required: airdropMode !== 'fixed' }
+    ]
+    for (const { key, label, required } of pools) {
+      const list = payload[key]
+      if (list === undefined || !Array.isArray(list)) {
+        if (required) return `${label}格式不正确`
+        continue
+      }
+      if (!list.length) {
+        if (required) return `${label}不能为空`
+        continue
+      }
+      const keys = new Set<string>()
+      let total = 0
+      for (const item of list) {
+        const prizeKey = String(item?.key || '').trim()
+        if (!prizeKey) return `${label}的标识不能为空`
+        if (keys.has(prizeKey)) return `${label}的标识 ${prizeKey} 重复`
+        keys.add(prizeKey)
+        if (!String(item.name || '').trim()) return `${label}的名称不能为空`
+        if (!['coin', 'item', 'growth'].includes(String(item.type || ''))) {
+          return `${label}的奖励类型不合法`
+        }
+        const num = Number(item.value)
+        if (!Number.isFinite(num) || !Number.isInteger(num) || num < 0) {
+          return `${label}的奖励数值必须为非负整数`
+        }
+        if (item.type === 'item' && !String(item.itemKey || '').trim()) {
+          return `${label}的道具奖励必须填写道具标识`
+        }
+        if (key === 'airdropPrizes' && item.stock !== undefined && item.stock !== null && item.stock !== '') {
+          const stock = Number(item.stock)
+          if (!Number.isFinite(stock) || !Number.isInteger(stock) || stock < 0) {
+            return '空投奖池的每日数量必须为非负整数（0 表示不限量）'
+          }
+        }
+        if (required) {
+          const prob = Number(item.prob)
+          if (!Number.isFinite(prob) || prob <= 0 || prob > 100) {
+            return `${label}的单项概率须在 0-100 之间`
+          }
+          total += prob
+        }
+      }
+      if (required && Math.abs(total - 100) > 0.000001) {
+        return `${label}的概率合计必须为 100%，当前为 ${Number(total.toFixed(6))}%`
+      }
+    }
+    if (airdropMode === 'fixed') {
+      const fixed = payload.airdropFixed || {}
+      if (!['coin', 'item', 'voucher'].includes(String(fixed.type || ''))) {
+        return '请选择空投固定奖励类型'
+      }
+      const amount = Number(fixed.value)
+      if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount <= 0) {
+        return '空投固定奖励数量必须为正整数'
+      }
+      if (fixed.type === 'item' && !ITEM_LABELS[String(fixed.itemKey || '')]) {
+        return '请选择空投固定奖励道具'
       }
     }
     if (payload.critChance < 0 || payload.critChance > 1) return '暴击概率必须在 0-1 之间'
@@ -492,6 +673,30 @@ watch(() => route.fullPath, load, { immediate: true })
 }
 .probability-tip.is-error {
   color: var(--el-color-danger);
+}
+.array-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.field-tip {
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+.airdrop-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fixed-reward {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.fixed-reward.is-disabled {
+  opacity: 0.65;
 }
 .map-fields {
   display: flex;
