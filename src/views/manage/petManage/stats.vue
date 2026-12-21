@@ -98,10 +98,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { defineAsyncComponent, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getPetStats } from '@/api/pet'
 import type { PetDailyStatRow, PetStatsResult } from '@/types/pet'
+
+const PageHero = defineAsyncComponent(() => import('@/components/base/PageHero/index.vue'))
 
 function fmt(d: Date) {
   const y = d.getFullYear()

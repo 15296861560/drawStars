@@ -2,9 +2,13 @@
   <div class="manage-page">
     <page-hero :title="pageTitle" :desc="pageDesc">
       <template #side>
-        <span class="page-hero__pill">{{ isSkin ? skins.length + ' 款皮肤' : '配置分组：' + group }}</span>
+        <span class="page-hero__pill">{{ isSkin ? skins.length + ' 款皮肤' : '配置分组：' + pageTitle }}</span>
         <el-button v-if="isSkin" type="primary" @click="load">刷新</el-button>
-        <el-button v-else type="primary" :loading="saving" @click="save">保存配置</el-button>
+        <template v-else-if="editing">
+          <el-button @click="cancelEdit">取消</el-button>
+          <el-button type="primary" :loading="saving" @click="save">保存配置</el-button>
+        </template>
+        <el-button v-else type="primary" @click="startEdit">编辑</el-button>
       </template>
     </page-hero>
 
@@ -27,17 +31,17 @@
         />
         <el-form label-width="200px" label-position="left">
           <el-form-item v-for="key in fieldKeys" :key="key" :label="labelOf(key)">
-            <el-switch v-if="typeof config[key] === 'boolean'" v-model="config[key]" />
+            <el-switch v-if="typeof config[key] === 'boolean'" v-model="config[key]" :disabled="readonly" />
             <el-input-number
               v-else-if="typeof config[key] === 'number'"
               v-model="config[key]"
               :min="0"
               :max="numberMax(key)"
               :step="numberStep(key)"
-              :disabled="group === 'base' && key === 'maxLevel'"
+              :disabled="readonly || (group === 'base' && key === 'maxLevel')"
             />
             <div v-else-if="group === 'economy' && key === 'airdropMode'" class="airdrop-mode">
-              <el-radio-group v-model="config[key]">
+              <el-radio-group v-model="config[key]" :disabled="readonly">
                 <el-radio-button value="pool">奖池中随机发放（当天发完即止）</el-radio-button>
                 <el-radio-button value="fixed">指定投放固定奖励</el-radio-button>
               </el-radio-group>
@@ -52,6 +56,7 @@
             <el-input
               v-else-if="typeof config[key] === 'string'"
               v-model="config[key]"
+              :disabled="readonly"
               style="max-width: 420px"
             />
             <div
@@ -62,7 +67,7 @@
               <el-select
                 v-model="config.airdropFixed.type"
                 style="width: 140px"
-                :disabled="config.airdropMode !== 'fixed'"
+                :disabled="readonly || config.airdropMode !== 'fixed'"
               >
                 <el-option label="金币" value="coin" />
                 <el-option label="道具" value="item" />
@@ -72,7 +77,7 @@
                 v-if="config.airdropFixed.type === 'item'"
                 v-model="config.airdropFixed.itemKey"
                 style="width: 140px"
-                :disabled="config.airdropMode !== 'fixed'"
+                :disabled="readonly || config.airdropMode !== 'fixed'"
               >
                 <el-option
                   v-for="(label, itemKey) in ITEM_LABELS"
@@ -85,7 +90,7 @@
                 v-model="config.airdropFixed.value"
                 :min="1"
                 :step="1"
-                :disabled="config.airdropMode !== 'fixed'"
+                :disabled="readonly || config.airdropMode !== 'fixed'"
               />
               <span class="field-tip">发放奖励：{{ fixedRewardName }}</span>
             </div>
@@ -101,7 +106,9 @@
                 <template v-else>当前为固定奖励模式，奖池暂不参与发放与概率校验</template>
               </div>
               <div v-if="isPrizeField(key)" class="array-toolbar">
-                <el-button size="small" type="primary" plain @click="addPrize(key)">新增奖励</el-button>
+                <el-button v-if="!readonly" size="small" type="primary" plain @click="addPrize(key)">
+                  新增奖励
+                </el-button>
                 <span class="field-tip">共 {{ (config[key] || []).length }} 条</span>
               </div>
               <el-table :data="config[key]" border size="small">
@@ -119,10 +126,16 @@
                       :min="0"
                       :max="column.field === 'prob' ? 100 : column.field === 'itemProb' ? 1 : undefined"
                       :step="column.field === 'prob' || column.field === 'itemProb' ? 0.1 : 1"
+                      :disabled="readonly"
                       controls-position="right"
                       style="width: 100%"
                     />
-                    <el-select v-else-if="column.field === 'type'" v-model="row[column.field]" style="width: 100%">
+                    <el-select
+                      v-else-if="column.field === 'type'"
+                      v-model="row[column.field]"
+                      :disabled="readonly"
+                      style="width: 100%"
+                    >
                       <el-option label="金币" value="coin" />
                       <el-option label="道具" value="item" />
                       <el-option label="成长" value="growth" />
@@ -130,11 +143,11 @@
                     <el-input
                       v-else
                       v-model="row[column.field]"
-                      :disabled="key === 'durations' && column.field === 'key'"
+                      :disabled="readonly || (key === 'durations' && column.field === 'key')"
                     />
                   </template>
                 </el-table-column>
-                <el-table-column v-if="isPrizeField(key)" label="操作" width="80" fixed="right">
+                <el-table-column v-if="isPrizeField(key) && !readonly" label="操作" width="80" fixed="right">
                   <template #default="{ $index }">
                     <el-button link type="danger" @click="removePrize(key, $index)">删除</el-button>
                   </template>
@@ -144,7 +157,7 @@
             <div v-else-if="isObjectMapField(key)" class="map-fields">
               <div v-for="itemKey in Object.keys(config[key] || {})" :key="itemKey" class="map-field">
                 <span>{{ itemLabel(itemKey) }}</span>
-                <el-input-number v-model="config[key][itemKey]" :min="0" :step="1" />
+                <el-input-number v-model="config[key][itemKey]" :min="0" :step="1" :disabled="readonly" />
               </div>
             </div>
             <el-input
@@ -152,6 +165,7 @@
               v-model="drafts[key]"
               type="textarea"
               :rows="5"
+              :disabled="readonly"
               style="max-width: 680px"
             />
           </el-form-item>
@@ -207,7 +221,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
@@ -217,6 +231,8 @@ import {
   updatePetSkin
 } from '@/api/pet'
 import type { PetSkinRow } from '@/types/pet'
+
+const PageHero = defineAsyncComponent(() => import('@/components/base/PageHero/index.vue'))
 
 const route = useRoute()
 const group = computed(() => String((route.meta as any).group || 'base'))
@@ -239,6 +255,8 @@ const pageDesc = computed(() => {
 
 const loading = ref(false)
 const saving = ref(false)
+const editing = ref(false)
+const readonly = computed(() => !editing.value)
 const config = ref<Record<string, any>>({})
 const drafts = reactive<Record<string, string>>({})
 const fieldKeys = computed(() => Object.keys(config.value))
@@ -425,6 +443,14 @@ function labelOf(key: string) {
   return LABELS[key] || key
 }
 
+function startEdit() {
+  editing.value = true
+}
+
+function cancelEdit() {
+  load()
+}
+
 async function load() {
   loading.value = true
   try {
@@ -453,6 +479,7 @@ async function load() {
     ElMessage.error((err as Error).message)
   } finally {
     loading.value = false
+    editing.value = false
   }
 }
 

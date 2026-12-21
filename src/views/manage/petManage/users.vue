@@ -114,11 +114,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { defineAsyncComponent, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getPetUserDetail, getPetUsers } from '@/api/pet'
 import type { PetUserDetail, PetUserRow } from '@/types/pet'
 import formatDate from '@/utils/commom/formatDate.js'
+
+const FilterBar = defineAsyncComponent(() => import('@/components/base/FilterBar/index.vue'))
+const PageHero = defineAsyncComponent(() => import('@/components/base/PageHero/index.vue'))
 
 const keyword = ref('')
 const list = ref<PetUserRow[]>([])

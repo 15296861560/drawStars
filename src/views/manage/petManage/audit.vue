@@ -79,10 +79,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { defineAsyncComponent, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getPetAudit, handlePetAudit } from '@/api/pet'
 import type { PetAuditRow } from '@/types/pet'
+
+const FilterBar = defineAsyncComponent(() => import('@/components/base/FilterBar/index.vue'))
+const PageHero = defineAsyncComponent(() => import('@/components/base/PageHero/index.vue'))
 
 const keyword = ref('')
 const status = ref('pending')
