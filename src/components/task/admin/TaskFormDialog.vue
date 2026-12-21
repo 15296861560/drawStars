@@ -3,6 +3,8 @@
     :model-value="modelValue"
     :title="editingTask ? '编辑任务' : '创建任务'"
     width="680px"
+    align-center
+    class="task-form-dialog"
     destroy-on-close
     @update:model-value="$emit('update:modelValue', $event)"
     @closed="onClosed"
@@ -480,5 +482,40 @@ watch(
   display: flex;
   align-items: center;
   gap: 8px;
+}
+</style>
+
+<style lang="less">
+.task-form-dialog.el-dialog {
+  max-width: 96vw;
+  max-height: 70vh;
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+
+  .el-dialog__header {
+    flex-shrink: 0;
+  }
+
+  .el-dialog__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 20px;
+  }
+
+  .el-dialog__footer {
+    flex-shrink: 0;
+  }
+
+  .el-form-item {
+    margin-bottom: 18px;
+  }
+}
+
+.el-overlay-dialog:has(> .task-form-dialog) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>
