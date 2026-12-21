@@ -37,7 +37,7 @@
           <template #prefix><el-icon><Search /></el-icon></template>
         </el-input>
         <span class="filter-tip">
-          「待同步」= 内容已变更尚未粘贴到公众号后台；待同步超 3 天自动高亮（4.5.4 看板口径）
+          「待同步」= 内容已变更尚未粘贴到公众号后台；待同步超 3 天自动高亮
         </span>
       </div>
     </el-card>

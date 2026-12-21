@@ -2,7 +2,7 @@
   <div class="manage-page">
     <page-hero
       title="游戏配置"
-      desc="五款游戏的上下架开关、默认人数 / 回合 / 难度与默认惩罚文案（PRD 8.7 无酒温和模板一键切换）"
+      desc="五款游戏的上下架开关、默认人数 / 回合 / 难度与默认惩罚文案，支持无酒温和模板一键切换"
     >
       <template #side>
         <span class="page-hero__pill">共 {{ configs.length }} 款游戏</span>

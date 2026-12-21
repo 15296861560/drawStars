@@ -2,7 +2,7 @@
   <div class="manage-page asmt-stats-page">
     <page-hero
       title="数据看板"
-      desc="全部行为数据每日 01:00 汇总更新（T+1 非实时）；「关注引导扫码」为 v1.2+ 预留行为，本版暂不入看板"
+      desc="全部行为数据每日 01:00 汇总更新（T+1 非实时）"
     >
       <template #side>
         <el-radio-group v-model="days" size="small" @change="reload">
@@ -224,7 +224,6 @@
               <li>注册成功：区分新注册访客与老访客回流，便于识别自然新增</li>
               <li>引导位曝光：完成页与结果页引导展示（关闭引导开关后停止统计）</li>
               <li>分享行为：海报生成与分享点击（转发链路）</li>
-              <li>关注引导扫码：v1.2+ 预留行为，本版暂不入看板</li>
               <li>全部数据每日 01:00（服务器本地时区）汇总；看板为 T+1 非实时数据</li>
             </ul>
           </el-collapse-item>

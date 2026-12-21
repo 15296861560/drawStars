@@ -179,11 +179,11 @@ export function deleteTheme(id: string) {
 
 // ==================== 游戏配置 ====================
 
-/** 五款游戏配置列表（首次访问惰性 seed，返回含 gameName / gameEmoji 展示字段） */
+/** 游戏配置列表（首次访问惰性 seed；后端返回 { items }，此处解包为数组，含 gameName / gameEmoji 展示字段） */
 export function getGameConfigs() {
   return $axiosGet({}, `${ADMIN_METHOD_URL}/game-config`, {
     extOption: { headers: adminHeaders() }
-  }).then(res => unwrap<PartyGameConfig[]>(res))
+  }).then(res => unwrap<{ items: PartyGameConfig[] }>(res).items || [])
 }
 
 /** PATCH 更新单个游戏配置（一次只改一个 gameType） */

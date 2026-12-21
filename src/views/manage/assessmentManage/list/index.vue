@@ -145,7 +145,7 @@
         type="warning"
         :closable="false"
         show-icon
-        title="该测评上架中：编辑保存后将自动转为「已下架」，需重新上架才会在广场展示（4.1.4 状态机）"
+        title="该测评上架中：编辑保存后将自动转为「已下架」，需重新上架才会在广场展示"
       />
       <el-form ref="formRef" :model="form" :rules="formRules" label-width="110px">
         <el-form-item label="关联类型" prop="typeKey">

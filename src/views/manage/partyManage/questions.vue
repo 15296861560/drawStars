@@ -170,8 +170,8 @@ const PageHero = defineAsyncComponent(() => import('@/components/base/PageHero/i
 // 词库与题目共用后端 LEVELS 分级键（gentle / standard / starry），见 party.admin.service.ts createWordbank 校验
 
 const emptyTextMap: Record<string, string> = {
-  lady: '小姐牌为纯前端规则引擎（PRD 3.5 离线可玩），基础牌组随小程序内置发版，暂无服务端题池',
-  bluff: '瞎掰王命题池随小程序本机内置（PRD 3.6），服务端暂未开命题池端点'
+  lady: '小姐牌为纯前端规则引擎（离线可玩），基础牌组随小程序内置发版，暂无服务端题池',
+  bluff: '瞎掰王命题池随小程序本机内置，服务端暂未开命题池端点'
 }
 
 type TabName = 'truth' | 'dare' | 'lady' | 'bluff' | 'wordbank'
