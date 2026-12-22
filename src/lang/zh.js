@@ -371,5 +371,12 @@ export default {
     createRoom: '创建房间',
     addFriend: '添加好友',
     save: '保存'
+  },
+  notFound: {
+    title: '这片星域暂时找不到页面',
+    description:
+      '您访问的页面不存在或已被移除，请检查链接是否正确，或返回首页继续探索。',
+    backHome: '返回首页',
+    goBack: '返回上一页'
   }
 }

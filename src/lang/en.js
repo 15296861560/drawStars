@@ -378,5 +378,12 @@ export default {
     createRoom: 'Create Room',
     addFriend: 'Add Friend',
     save: 'Save'
+  },
+  notFound: {
+    title: 'This page drifted off into space',
+    description:
+      'The page you are looking for does not exist or has been moved. Check the address or head back to the home page.',
+    backHome: 'Back to Home',
+    goBack: 'Go Back'
   }
 }
