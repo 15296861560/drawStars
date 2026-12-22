@@ -104,12 +104,12 @@
               />
               <span class="field-tip">发放奖励：{{ fixedRewardName }}</span>
             </div>
-            <div v-else-if="group === 'gomoku' && key === 'botTiers'" class="bet-config">
+            <div v-else-if="group === 'gomoku' && key === 'botTiers'" class="bot-tier-config">
               <div class="field-tip" style="margin-bottom: 8px;">
                 固定三档，分别对应简单 / 中等 / 困难难度；机器人对局胜利可得押注双倍奖励，失败或中途退出不返还押注，和棋退还押注。
               </div>
-              <div class="bet-list">
-                <div v-for="(tier, index) in config.botTiers || []" :key="index" class="bet-item">
+              <div class="bot-tier-list">
+                <div v-for="(tier, index) in config.botTiers || []" :key="index" class="bot-tier-item">
                   <span class="bet-index">第 {{ index + 1 }} 档</span>
                   <el-input-number
                     v-model="tier.bet"
@@ -118,9 +118,9 @@
                     :precision="0"
                     :disabled="readonly"
                     controls-position="right"
-                    style="width: 180px"
+                    style="flex: 1 1 110px; width: auto; min-width: 96px"
                   />
-                  <el-select v-model="tier.difficulty" :disabled="readonly" style="width: 140px">
+                  <el-select v-model="tier.difficulty" :disabled="readonly" style="width: 112px; flex: none">
                     <el-option label="简单" value="easy" />
                     <el-option label="中等" value="medium" />
                     <el-option label="困难" value="hard" />
@@ -915,6 +915,26 @@ watch(() => route.fullPath, load, { immediate: true })
 }
 .bet-config {
   width: min(100%, 1080px);
+}
+.bot-tier-config {
+  width: 100%;
+}
+.bot-tier-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 24px;
+  width: 100%;
+}
+.bot-tier-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+@media (max-width: 1080px) {
+  .bot-tier-list {
+    grid-template-columns: 1fr;
+  }
 }
 .bet-list {
   display: flex;
