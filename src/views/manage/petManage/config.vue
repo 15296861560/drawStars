@@ -121,6 +121,9 @@
                 </el-button>
                 <span class="field-tip">共 {{ (config[key] || []).length }} 条</span>
               </div>
+              <div v-if="key === 'botTiers'" class="field-tip" style="margin-bottom: 8px;">
+                固定三档，分别对应简单 / 中等 / 困难难度；机器人对局胜利可得押注双倍奖励，失败或中途退出不返还押注，和棋退还押注。
+              </div>
               <el-table :data="config[key]" border size="small">
                 <el-table-column
                   v-for="column in arrayColumns(key)"
@@ -149,6 +152,16 @@
                       <el-option label="金币" value="coin" />
                       <el-option label="道具" value="item" />
                       <el-option label="成长" value="growth" />
+                    </el-select>
+                    <el-select
+                      v-else-if="column.field === 'difficulty'"
+                      v-model="row[column.field]"
+                      :disabled="readonly"
+                      style="width: 100%"
+                    >
+                      <el-option label="简单" value="easy" />
+                      <el-option label="中等" value="medium" />
+                      <el-option label="困难" value="hard" />
                     </el-select>
                     <el-input
                       v-else
@@ -297,7 +310,7 @@ const pageDesc = computed(() => {
     base: '成长、体力、投喂与改名等基础规则',
     travel: '出游目的地、时长档位与自动入账天数',
     economy: '金币产出、暴击、护盾、抽奖与星光兑换',
-    gomoku: '押注档位、每日局数、步时与结算比例',
+    gomoku: '押注档位、机器人三档难度、每日局数、步时与结算比例',
     skin: '八款皮肤的名称、解锁阈值、文案与上下架',
     switch: '各功能模块的总开关'
   }
@@ -346,6 +359,10 @@ const ARRAY_SCHEMAS: Record<string, ArrayColumn[]> = {
     { field: 'prob', label: '概率（%）', numeric: true, width: 110 },
     { field: 'stock', label: '每日数量（0不限）', numeric: true, width: 140 },
     { field: 'itemKey', label: '道具标识', width: 110 }
+  ],
+  botTiers: [
+    { field: 'bet', label: '押注金额', numeric: true, width: 180 },
+    { field: 'difficulty', label: '难度', width: 180 }
   ]
 }
 const ITEM_LABELS: Record<string, string> = { cat_food: '小鱼干', can: '肉罐头', fish: '风干鱼' }
@@ -492,6 +509,7 @@ const LABELS: Record<string, string> = {
   airdropPrizes: '空投奖池',
   feedPrices: '食物价格',
   bets: '押注档位',
+  botTiers: '机器人对战档位',
   dailyLimit: '每日对局上限',
   turnSeconds: '步时（秒）',
   timeoutLimit: '超时判负次数',
@@ -690,6 +708,23 @@ function validatePayload(payload: Record<string, any>) {
     }
     if (!Number.isFinite(Number(payload.winRate)) || Number(payload.winRate) <= 0 || Number(payload.winRate) > 1) {
       return '胜者结算比例必须在 0-1 之间'
+    }
+    const botTiers = payload.botTiers
+    if (!Array.isArray(botTiers) || botTiers.length !== 3) {
+      return '机器人档位必须配置 3 档（简单/中等/困难）'
+    }
+    const difficulties = new Set<string>()
+    for (const tier of botTiers) {
+      const bet = Number(tier?.bet)
+      if (!Number.isFinite(bet) || !Number.isInteger(bet) || bet <= 0) {
+        return '机器人档位押注金额必须为正整数'
+      }
+      const difficulty = String(tier?.difficulty || '')
+      if (!['easy', 'medium', 'hard'].includes(difficulty)) {
+        return '机器人档位难度必须为简单/中等/困难'
+      }
+      if (difficulties.has(difficulty)) return '机器人档位难度不能重复'
+      difficulties.add(difficulty)
     }
   }
   return ''
