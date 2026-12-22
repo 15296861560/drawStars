@@ -8,6 +8,8 @@ import type {
   PetAuditListResult,
   PetAuditQuery,
   PetConfigResult,
+  PetItemListResult,
+  PetItemRow,
   PetResponse,
   PetSkinListResult,
   PetSkinRow,
@@ -89,6 +91,39 @@ export function handlePetAudit(
     data,
     headers: adminHeaders()
   }).then(res => unwrap<{ id: string; status: string; newName: string }>(res.data))
+}
+
+/* ---------- 道具管理 ---------- */
+export function getPetItems() {
+  return $axiosGet({}, `${ADMIN_METHOD_URL}/items`, {
+    extOption: { headers: adminHeaders() }
+  }).then(res => unwrap<PetItemListResult>(res))
+}
+
+export function createPetItem(data: Partial<PetItemRow>) {
+  return requests({
+    url: `${ADMIN_URL}/items`,
+    method: 'post',
+    data,
+    headers: adminHeaders()
+  }).then(res => unwrap<{ item: PetItemRow }>(res.data))
+}
+
+export function updatePetItem(itemKey: string, data: Partial<PetItemRow>) {
+  return requests({
+    url: `${ADMIN_URL}/items/${itemKey}`,
+    method: 'patch',
+    data,
+    headers: adminHeaders()
+  }).then(res => unwrap<{ item: PetItemRow }>(res.data))
+}
+
+export function deletePetItem(itemKey: string) {
+  return requests({
+    url: `${ADMIN_URL}/items/${itemKey}`,
+    method: 'delete',
+    headers: adminHeaders()
+  }).then(res => unwrap<{ itemKey: string }>(res.data))
 }
 
 /* ---------- 皮肤 ---------- */

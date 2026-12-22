@@ -90,7 +90,7 @@
                 :disabled="readonly || config.airdropMode !== 'fixed'"
               >
                 <el-option
-                  v-for="(label, itemKey) in ITEM_LABELS"
+                  v-for="(label, itemKey) in itemLabels"
                   :key="itemKey"
                   :label="label"
                   :value="itemKey"
@@ -311,6 +311,7 @@ import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   getPetConfig,
+  getPetItems,
   getPetSkins,
   updatePetConfig,
   updatePetSkin
@@ -386,14 +387,32 @@ const ARRAY_SCHEMAS: Record<string, ArrayColumn[]> = {
     { field: 'difficulty', label: '难度', width: 180 }
   ]
 }
-const ITEM_LABELS: Record<string, string> = { cat_food: '小鱼干', can: '肉罐头', fish: '风干鱼' }
+const itemLabels = ref<Record<string, string>>({
+  cat_food: '小鱼干',
+  can: '肉罐头',
+  fish: '风干鱼',
+  cat_kibble: '猫粮',
+  dog_kibble: '狗粮',
+  bone: '骨头'
+})
+
+async function loadItemLabels() {
+  try {
+    const res = await getPetItems()
+    const labels: Record<string, string> = {}
+    for (const item of res.list || []) labels[item.itemKey] = item.name
+    if (Object.keys(labels).length) itemLabels.value = labels
+  } catch {
+    /* 道具名称加载失败时沿用内置标签 */
+  }
+}
 
 const fixedRewardName = computed(() => {
   const fixed = config.value.airdropFixed
   if (!fixed || typeof fixed !== 'object') return ''
   const value = Math.max(0, Math.floor(Number(fixed.value) || 0))
   if (fixed.type === 'voucher') return `兑换券 ×${value}`
-  if (fixed.type === 'item') return `${ITEM_LABELS[fixed.itemKey] || '未选择道具'} ×${value}`
+  if (fixed.type === 'item') return `${itemLabels.value[fixed.itemKey] || '未选择道具'} ×${value}`
   return `${value} 金币`
 })
 
@@ -484,7 +503,7 @@ function numberStep(key: string) {
 }
 
 function itemLabel(key: string) {
-  return ITEM_LABELS[key] || key
+  return itemLabels.value[key] || key
 }
 
 function probabilityTotal(key: string) {
@@ -528,7 +547,6 @@ const LABELS: Record<string, string> = {
   airdropMode: '空投发放方式',
   airdropFixed: '空投固定奖励',
   airdropPrizes: '空投奖池',
-  feedPrices: '食物价格',
   bets: '押注档位',
   botTiers: '机器人对战档位',
   dailyLimit: '每日对局上限',
@@ -573,6 +591,7 @@ async function load() {
       skins.value = (res.list || []).map(s => ({ ...s, statusBool: s.status === 1 })) as any
       return
     }
+    if (group.value === 'economy') await loadItemLabels()
     const res = await getPetConfig(group.value)
     const data = (res.config && res.config[group.value]) || {}
     config.value = { ...data }
@@ -701,7 +720,7 @@ function validatePayload(payload: Record<string, any>) {
       if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount <= 0) {
         return '空投固定奖励数量必须为正整数'
       }
-      if (fixed.type === 'item' && !ITEM_LABELS[String(fixed.itemKey || '')]) {
+      if (fixed.type === 'item' && !itemLabels.value[String(fixed.itemKey || '')]) {
         return '请选择空投固定奖励道具'
       }
     }

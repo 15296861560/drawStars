@@ -30,6 +30,15 @@ export default [
     }
   },
   {
+    path: 'manageHomePage/pet/items',
+    component: () => import('@/views/manage/petManage/items.vue'),
+    name: 'managePetItems',
+    meta: {
+      title: ['首页', '拾星趣局', '星旅萌宠', '道具管理'],
+      permission: 'pet:config:manage'
+    }
+  },
+  {
     path: 'manageHomePage/pet/gomoku',
     component: () => import('@/views/manage/petManage/config.vue'),
     name: 'managePetGomoku',

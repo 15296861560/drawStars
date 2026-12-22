@@ -167,3 +167,23 @@ export interface PetSkinRow {
 export interface PetSkinListResult {
   list: PetSkinRow[]
 }
+
+export interface PetItemRow {
+  itemKey: string
+  name: string
+  emoji: string
+  price: number
+  growth: number
+  stamina: number
+  intimacy: number
+  favoriteSpecies: '' | 'cat' | 'dog'
+  bonusGrowth: number
+  bonusIntimacy: number
+  desc: string
+  status: number
+  sort: number
+}
+
+export interface PetItemListResult {
+  list: PetItemRow[]
+}
