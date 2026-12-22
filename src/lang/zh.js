@@ -118,7 +118,8 @@ export default {
     logOut: '退出登录',
     fullScreen: '全屏',
     message: '消息',
-    selectLang: '选择语言'
+    selectLang: '选择语言',
+    menuSearchPlaceholder: '搜索菜单'
   },
   layoutSettings: {
     navTitle: '菜单导航设置',

@@ -26,6 +26,8 @@
     </div>
 
     <div class="right-part">
+      <!-- 菜单搜索 -->
+      <menu-search class="nav-menu-search" />
       <!-- 错误日志记录 -->
       <errorLog></errorLog>
       <!-- 全屏 -->
@@ -115,6 +117,7 @@ import { settingInfoStore } from '@/stores/setting-info'
 import messageSide from '@/views/message/messageSide.vue'
 import errorLog from '@/components/part/errorLog.vue'
 import TopHomeMenu from '@/components/layout/TopHomeMenu.vue'
+import MenuSearch from '@/components/layout/MenuSearch.vue'
 import { layoutSettingsStore } from '@/stores/layout-settings'
 import { notifyStore } from '@/stores/notify'
 import { logoutAuthSession } from '@/assets/js/axios-api/axios-config'
@@ -133,7 +136,8 @@ export default {
   components: {
     messageSide,
     errorLog,
-    TopHomeMenu
+    TopHomeMenu,
+    MenuSearch
   },
   data() {
     return {
@@ -313,6 +317,12 @@ export default {
   .right-part {
     display: flex;
     align-items: center;
+
+    .nav-menu-search {
+      width: 220px;
+      max-width: 24vw;
+      margin-right: 12px;
+    }
 
     .full-screen {
       margin-left: 1vw;

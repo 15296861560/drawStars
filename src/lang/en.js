@@ -118,7 +118,8 @@ export default {
     logOut: 'Log Out',
     fullScreen: 'Full Screen',
     message: 'Message',
-    selectLang: 'Select Language'
+    selectLang: 'Select Language',
+    menuSearchPlaceholder: 'Search menus'
   },
   layoutSettings: {
     navTitle: 'Navigation layout',
