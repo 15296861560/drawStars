@@ -104,6 +104,30 @@
               />
               <span class="field-tip">发放奖励：{{ fixedRewardName }}</span>
             </div>
+            <div v-else-if="group === 'gomoku' && key === 'botTiers'" class="bet-config">
+              <div class="field-tip" style="margin-bottom: 8px;">
+                固定三档，分别对应简单 / 中等 / 困难难度；机器人对局胜利可得押注双倍奖励，失败或中途退出不返还押注，和棋退还押注。
+              </div>
+              <div class="bet-list">
+                <div v-for="(tier, index) in config.botTiers || []" :key="index" class="bet-item">
+                  <span class="bet-index">第 {{ index + 1 }} 档</span>
+                  <el-input-number
+                    v-model="tier.bet"
+                    :min="1"
+                    :step="1"
+                    :precision="0"
+                    :disabled="readonly"
+                    controls-position="right"
+                    style="width: 180px"
+                  />
+                  <el-select v-model="tier.difficulty" :disabled="readonly" style="width: 140px">
+                    <el-option label="简单" value="easy" />
+                    <el-option label="中等" value="medium" />
+                    <el-option label="困难" value="hard" />
+                  </el-select>
+                </div>
+              </div>
+            </div>
             <div v-else-if="isObjectArrayField(key)" class="config-array">
               <div
                 v-if="isPrizeField(key)"
@@ -120,9 +144,6 @@
                   新增奖励
                 </el-button>
                 <span class="field-tip">共 {{ (config[key] || []).length }} 条</span>
-              </div>
-              <div v-if="key === 'botTiers'" class="field-tip" style="margin-bottom: 8px;">
-                固定三档，分别对应简单 / 中等 / 困难难度；机器人对局胜利可得押注双倍奖励，失败或中途退出不返还押注，和棋退还押注。
               </div>
               <el-table :data="config[key]" border size="small">
                 <el-table-column
@@ -555,6 +576,24 @@ async function load() {
     const res = await getPetConfig(group.value)
     const data = (res.config && res.config[group.value]) || {}
     config.value = { ...data }
+    if (group.value === 'gomoku') {
+      // 机器人三档固定为 3 行，兼容旧数据缺失或结构异常
+      const defaults = [
+        { bet: 100, difficulty: 'easy' },
+        { bet: 1000, difficulty: 'medium' },
+        { bet: 2000, difficulty: 'hard' }
+      ]
+      const source = Array.isArray(config.value.botTiers) ? config.value.botTiers : []
+      config.value.botTiers = defaults.map((fallback, index) => {
+        const raw = source[index] && typeof source[index] === 'object' ? source[index] : {}
+        return {
+          bet: Number(raw.bet) > 0 ? Number(raw.bet) : fallback.bet,
+          difficulty: ['easy', 'medium', 'hard'].includes(raw.difficulty)
+            ? raw.difficulty
+            : fallback.difficulty
+        }
+      })
+    }
     Object.keys(drafts).forEach(k => delete drafts[k])
     Object.keys(data).forEach((key) => {
       const val = (data as any)[key]
