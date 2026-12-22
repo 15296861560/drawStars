@@ -109,6 +109,12 @@
       @uploaded="(payload: any) => emit('uploaded', payload)"
     />
 
+    <user-multi-select
+      v-else-if="isUserSelect"
+      v-model:field="field"
+      :disabled="disabled"
+      v-bind="attrs || {}"
+    />
     <location-component
       v-else-if="isLocationPoint"
       v-model:value-model="field"
@@ -192,6 +198,10 @@ const IconPickerComponent = defineAsyncComponent(
   () => import('./IconPickerComponent.vue')
 )
 
+const UserMultiSelect = defineAsyncComponent(
+  () => import('./UserMultiSelect.vue')
+)
+
 const props = defineProps<{
   field: string | number | boolean | string[] | any
   type?: string
@@ -243,6 +253,7 @@ const isLocationPoint = computed(
   () => type?.value === ComponentType.locationPoint
 )
 const isRichText = computed(() => type?.value === ComponentType.richText)
+const isUserSelect = computed(() => type?.value === ComponentType.userSelect)
 
 const requestOptions = async () => {
   if (apiMethod?.value) {

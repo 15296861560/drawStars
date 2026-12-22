@@ -77,6 +77,14 @@ const PageHero = defineAsyncComponent(
 )
 
 const confirmMethod = async newData => {
+  const rawTargetIds = Array.isArray(newData.targetUserIds)
+    ? newData.targetUserIds
+    : newData.targetUserIds
+      ? String(newData.targetUserIds).split(',')
+      : []
+  const targetUserIds = rawTargetIds
+    .map(v => Number(v))
+    .filter(n => Number.isInteger(n) && n > 0)
   const notice = {
     title: newData.title,
     content: newData.content,
@@ -84,6 +92,8 @@ const confirmMethod = async newData => {
     status: newData.status || 'published',
     icon: newData.icon || '',
     channels: newData.channels || ['all'],
+    // 全部用户传空数组；指定用户仅推送给所选用户且公告仅对其可见
+    targetUserIds: newData.targetScope === 'users' ? targetUserIds : [],
     pushNotify: (newData.status || 'published') === 'published'
   }
   let confirmFun = noticeApi.createNotice
@@ -107,6 +117,14 @@ const confirmMethod = async newData => {
 const initMethod = async params => {
   const { id } = params
   const result = await noticeApi.getNoticeDetailById(id)
+  const row = Array.isArray(result?.data) ? result.data[0] : result?.data
+  if (row) {
+    // 详情只存 targetUserIds，回填发送对象下拉口径
+    row.targetScope =
+      Array.isArray(row.targetUserIds) && row.targetUserIds.length
+        ? 'users'
+        : 'all'
+  }
   return result
 }
 
@@ -183,6 +201,12 @@ const formatChannels = channels => {
     : '-'
 }
 
+/** 指定接收用户 → 表格「发送对象」列展示文案 */
+const formatTarget = targetUserIds => {
+  const list = Array.isArray(targetUserIds) ? targetUserIds : []
+  return list.length ? `指定 ${list.length} 人` : '全部用户'
+}
+
 const reset = () => {
   Object.keys(searchInfo).forEach(key => {
     searchInfo[key] = ''
@@ -204,6 +228,7 @@ async function query() {
       item.create_time = formatDate(item.create_time)
       item.update_time = formatDate(item.update_time)
       item.channelsText = formatChannels(item.channels)
+      item.targetText = formatTarget(item.targetUserIds)
       return item
     })
     pageInfo.total = total || 0
@@ -227,6 +252,7 @@ const getAllData = async () => {
       item.create_time = formatDate(item.create_time)
       item.update_time = formatDate(item.update_time)
       item.channelsText = formatChannels(item.channels)
+      item.targetText = formatTarget(item.targetUserIds)
       return item
     })
   } else {

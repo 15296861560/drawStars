@@ -17,6 +17,7 @@ export type IComponentType =
   | 'location'
   | 'locationPoint'
   | 'richText'
+  | 'userSelect'
 
 export enum ComponentType {
   input = 'input',
@@ -33,5 +34,6 @@ export enum ComponentType {
   upload = 'upload',
   location = 'location',
   locationPoint = 'locationPoint',
-  richText = 'richText'
+  richText = 'richText',
+  userSelect = 'userSelect'
 }

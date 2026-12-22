@@ -10,6 +10,18 @@ const noticeApi = {
 
   getNoticeDetailById: id => $axiosGet({}, `/noticeApi/detail/${id}`),
 
+  // 指定用户选择：按关键词分页搜索 / 按 ids 批量回填
+  searchUsers: (keyword, ids, page, pageSize) =>
+    $axiosGet(
+      {
+        keyword: keyword || '',
+        ids: ids || '',
+        page: page || 1,
+        pageSize: pageSize || 20
+      },
+      '/noticeApi/users'
+    ),
+
   createNotice: notice => $axios(notice, '/noticeApi/create'),
 
   updateNotice: data =>
