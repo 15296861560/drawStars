@@ -324,12 +324,27 @@ export default {
       margin-right: 12px;
     }
 
+    // 全屏、消息、语言三个图标统一盒模型与字号，保证水平/垂直对齐
+    .full-screen,
+    .message,
+    .selectLang .language {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+      line-height: 1;
+    }
+
     .full-screen {
       margin-left: 1vw;
       cursor: pointer;
     }
 
     .message-badge {
+      display: inline-flex;
+      align-items: center;
       margin-left: 1vw;
       line-height: 1;
 
@@ -343,10 +358,13 @@ export default {
     }
 
     .selectLang {
+      display: inline-flex;
+      align-items: center;
       margin-left: 1vw;
+      height: 18px;
+      line-height: 1;
 
       .language {
-        height: 3vh;
         outline: none;
       }
     }
